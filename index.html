@@ -449,7 +449,7 @@ let cur='home';
 function route(){
   const id=(location.hash||'#home').slice(1);cur=playable.some(m=>m.id===id)?id:'home';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===cur));
-  window.scrollTo(0,0);stopCricket();if(typeof voiceStop==='function')voiceStop();document.querySelectorAll('#player,#tvVid,#tvPlayer').forEach(x=>x.innerHTML='');$('#tvStage').classList.remove('zoom');$('#tvVid').hidden=true;clearInterval(bus.timer);
+  window.scrollTo(0,0);stopCricket();clearTimeout(cl.timer);if(typeof voiceStop==='function')voiceStop();document.querySelectorAll('#player,#tvVid,#tvPlayer').forEach(x=>x.innerHTML='');$('#tvStage').classList.remove('zoom');$('#tvVid').hidden=true;clearInterval(bus.timer);
   if(cur==='bus')busStart();if(cur==='kadai')kadaiStart();if(cur==='lunch')lunchStart();if(cur==='cricket')crickStart();if(cur==='cards')cardStart();if(cur==='kolam')requestAnimationFrame(kolamStart);if(cur==='class')classStart();if(cur==='power')powerStart();if(cur==='tv')requestAnimationFrame(tvStart);if(cur==='tape')tapeStart();if(cur==='slam')slamStart();
 }
 function refresh(){if(!inClaude&&typeof voiceBtns==='function')voiceBtns();if(cur==='kolam')kolamBtns();if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='lunch')lunchRender();if(cur==='cards')cardRender()}
@@ -683,7 +683,7 @@ $('#kolamDone').onclick=()=>{if(ko.strokes.length<3){toast(L('Paati: "Put a litt
 const BENCH=[['Ravi','ரவி'],['Selvi','செல்வி'],['Murugan','முருகன்'],['Fathima','பாத்திமா'],['Joseph','ஜோசப்'],['Kavitha (last bench)','கவிதா (கடைசி பெஞ்ச்)']];
 const cl={p:0,lives:3,state:'write',t:0,hold:false,timer:0,raf:0};
 function classStart(){Object.assign(cl,{p:0,lives:3,state:'write',hold:false});clearTimeout(cl.timer);cancelAnimationFrame(cl.raf);classPlan();classLoop()}
-function classPlan(){clearTimeout(cl.timer);cl.state='write';cl.timer=setTimeout(()=>{cl.state='warn';sfx('bad');cl.timer=setTimeout(()=>{cl.state='look';cl.timer=setTimeout(classPlan,1300+Math.random()*900)},550+Math.random()*250)},1400+Math.random()*2600)}
+function classPlan(){clearTimeout(cl.timer);if(cur!=='class')return;cl.state='write';cl.timer=setTimeout(()=>{if(cur!=='class')return;cl.state='warn';sfx('bad');cl.timer=setTimeout(()=>{cl.state='look';cl.timer=setTimeout(classPlan,1300+Math.random()*900)},550+Math.random()*250)},1400+Math.random()*2600)}
 function classLoop(){if(cur!=='class')return;
   if(cl.hold&&cl.state!=='look'&&cl.p<1)cl.p=Math.min(1,cl.p+.0045);
   if(cl.hold&&cl.state==='look'){cl.hold=false;cl.lives--;sfx('glass');toast(L('Caught! "Stand outside the class!"','மாட்டிக்கிட்ட! "வெளியே போய் நில்!"'));cl.p=Math.max(0,cl.p-.2);if(cl.lives<=0){toast(L('Three times caught. Headmaster called! Try again.','மூன்று முறை மாட்டிக்கிட்ட. மீண்டும் முயற்சி!'));classStart();return}}

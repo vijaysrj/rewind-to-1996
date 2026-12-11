@@ -10,6 +10,7 @@ jobs:
       - name: Download each line once and save as MP3
         run: |
           set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           mkdir -p audio
           for id in paati conductor teacher annachi amma cricket cards power tv tape slam; do
             curl -sfL "https://rewind-to-1996.vercel.app/api/say?v=2&id=$id" -o "/tmp/$id.wav"
