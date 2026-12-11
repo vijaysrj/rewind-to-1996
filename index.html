@@ -57,6 +57,7 @@ header button{border-color:#fff8e6;background:transparent;color:#fff8e6}
 .coin{width:64px;height:64px;border-radius:50%;border:3px solid #8a6a1c;background:radial-gradient(circle at 35% 30%,#fff3b0,#d8b04a 60%,#a5822c);color:#3a2a08;font-weight:800;font-size:15px;padding:0}
 .coin.note{width:86px;border-radius:8px;background:linear-gradient(#d9e8c9,#a8c49a);border-color:#516b44;box-shadow:none;padding:0}
 .chip{background:#fffdf6;border:1px solid #0002;border-radius:20px;padding:4px 12px;font-weight:600}
+.saybtn{margin-left:auto;background:#fff7e0;border-color:#e9a31f}.saybtn.on{background:#e9a31f;color:#000;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.7}}
 .tray{min-height:76px;border:2px dashed var(--soft);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transition:width .2s linear}
 .ticket{display:inline-block;background:#f7e9a8;color:#2a2118;border:2px dashed #8a6a1c;padding:6px 14px;font-family:Kalam,cursive;transform:rotate(-3deg)}
@@ -435,10 +436,10 @@ let cur='home';
 function route(){
   const id=(location.hash||'#home').slice(1);cur=playable.some(m=>m.id===id)?id:'home';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===cur));
-  window.scrollTo(0,0);stopCricket();document.querySelectorAll('#player,#tvVid,#tvPlayer').forEach(x=>x.innerHTML='');$('#tvStage').classList.remove('zoom');$('#tvVid').hidden=true;clearInterval(bus.timer);
+  window.scrollTo(0,0);stopCricket();if(typeof voiceStop==='function')voiceStop();document.querySelectorAll('#player,#tvVid,#tvPlayer').forEach(x=>x.innerHTML='');$('#tvStage').classList.remove('zoom');$('#tvVid').hidden=true;clearInterval(bus.timer);
   if(cur==='bus')busStart();if(cur==='kadai')kadaiStart();if(cur==='lunch')lunchStart();if(cur==='cricket')crickStart();if(cur==='cards')cardStart();if(cur==='kolam')requestAnimationFrame(kolamStart);if(cur==='class')classStart();if(cur==='power')powerStart();if(cur==='tv')requestAnimationFrame(tvStart);if(cur==='tape')tapeStart();if(cur==='slam')slamStart();
 }
-function refresh(){if(cur==='kolam')kolamBtns();if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='lunch')lunchRender();if(cur==='cards')cardRender()}
+function refresh(){if(!inClaude&&typeof voiceBtns==='function')voiceBtns();if(cur==='kolam')kolamBtns();if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='lunch')lunchRender();if(cur==='cards')cardRender()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){actx();location.hash=g.dataset.go}if(e.target.closest('[data-home]'))location.hash='home'});
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&music){clearInterval(music);music=null;$('#musicBtn').setAttribute('aria-pressed',false);renderStatic()}});
@@ -740,6 +741,16 @@ $('#reel').addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType==='mo
 $('#reel').addEventListener('pointerup',()=>tp.last=null);
 $('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=SONGS[+b.dataset.s];if(music){clearInterval(music);music=null;$('#musicBtn').setAttribute('aria-pressed',false);renderStatic()}ytPlay($('#player'),s.id,s.t,s.src)});
 
+
+/* ---------- NAGERCOIL VOICES (spoken by /api/say, cached) ---------- */
+const VOICE={kolam:['paati','Paati','பாட்டி'],bus:['conductor','Conductor','கண்டக்டர்'],class:['teacher','Teacher','டீச்சர்'],kadai:['annachi','Annachi','அண்ணாச்சி'],lunch:['amma','Amma','அம்மா'],cricket:['cricket','Street friend','தெரு நண்பன்'],cards:['cards','Card rival','கார்டு நண்பன்'],power:['power','Amma','அம்மா'],tv:['tv','Little brother','தம்பி'],tape:['tape','Cousin','மச்சான்'],slam:['slam','Best friend','நண்பி']};
+let voiceAud=null;
+function voiceStop(){if(voiceAud){voiceAud.pause();voiceAud=null}document.querySelectorAll('.saybtn').forEach(b=>b.classList.remove('on'))}
+function voiceBtns(){document.querySelectorAll('.saybtn').forEach(b=>{const v=VOICE[b.dataset.say];b.textContent='🔊 '+L(`Hear ${v[1]} in Nagercoil Tamil`,`${v[2]} நாகர்கோவில் தமிழில் பேசுவதைக் கேள்`)})}
+if(!inClaude){Object.keys(VOICE).forEach(id=>{const g=document.querySelector('#'+id+' .gtop');if(!g)return;const b=document.createElement('button');b.className='saybtn';b.dataset.say=id;g.appendChild(b)});voiceBtns();
+  document.addEventListener('click',e=>{const b=e.target.closest('.saybtn');if(!b)return;const was=b.classList.contains('on');voiceStop();if(was)return;
+    if(music){clearInterval(music);music=null;$('#musicBtn').setAttribute('aria-pressed',false);renderStatic()}
+    voiceAud=new Audio('/api/say?id='+VOICE[b.dataset.say][0]);b.classList.add('on');voiceAud.onended=voiceStop;voiceAud.onerror=()=>{voiceStop();toast(L('The voice could not load. Try again in a moment.','குரல் வரவில்லை. சற்று நேரம் கழித்து முயற்சி செய்.'))};voiceAud.play().catch(()=>voiceStop())})}
 /* ---------- SLAM BOOK (this device only) ---------- */
 const SF=[['name','Name','பெயர்'],['nick','Nickname at school','பள்ளியில் செல்லப் பெயர்'],['hero','Favourite hero','பிடித்த நடிகர்'],['song','Favourite song','பிடித்த பாடல்'],['snack','Favourite snack from the petti kadai','பிடித்த தின்பண்டம்'],['mem','Best memory of the 90s','90களின் சிறந்த நினைவு'],['msg','A message for me','எனக்கு ஒரு செய்தி']];
 function slamLoad(){try{return JSON.parse(localStorage.getItem('r96slam')||'[]')}catch(e){return[]}}
