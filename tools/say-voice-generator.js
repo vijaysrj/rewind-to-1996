@@ -1,3 +1,4 @@
+// Not deployed. Kept only as the record of the exact text and voices used to make audio/*.mp3 once.
 // Speaks one of a fixed set of Nagercoil (Nanjil Nadu) Tamil lines through Vercel AI Gateway.
 // Only ids in LINES are accepted, and every answer is cached at the CDN, so each line is generated once.
 const LINES = {

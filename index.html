@@ -780,7 +780,7 @@ if(!inClaude){Object.keys(VOICE).forEach(id=>{const g=document.querySelector('#'
   document.addEventListener('click',e=>{const b=e.target.closest('.saybtn');if(!b)return;const id=b.dataset.say,st=b.dataset.st;
     if(st==='play'||st==='load'){voiceStop();return}voiceStop();
     if(music){clearInterval(music);music=null;$('#musicBtn').setAttribute('aria-pressed',false);renderStatic()}
-    const a=new Audio('/api/say?v=2&id='+VOICE[id][0]);voiceAud=a;voiceId=id;voiceSet(id,'load');
+    const a=new Audio('audio/'+VOICE[id][0]+'.mp3');voiceAud=a;voiceId=id;voiceSet(id,'load');
     a.addEventListener('playing',()=>{if(voiceAud===a)voiceSet(id,'play')});
     a.addEventListener('timeupdate',()=>{if(voiceAud!==a||!a.duration)return;const i=document.querySelector(`.saybtn[data-say="${id}"]+.saycap .bar i`);if(i)i.style.width=(a.currentTime/a.duration*100)+'%'});
     a.addEventListener('ended',()=>{if(voiceAud===a){voiceAud=null;voiceId=null;voiceSet(id,'idle')}});
