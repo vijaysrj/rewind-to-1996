@@ -56,6 +56,7 @@ header button{border-color:#fff8e6;background:transparent;color:#fff8e6}
 .say{font-family:Kalam,cursive;font-size:clamp(19px,2.4vw,24px);background:#fff;color:#2a2118;border-radius:18px;padding:10px 16px;position:relative;display:inline-block;border:2px solid #2a2118}
 .coin{width:64px;height:64px;border-radius:50%;border:3px solid #8a6a1c;background:radial-gradient(circle at 35% 30%,#fff3b0,#d8b04a 60%,#a5822c);color:#3a2a08;font-weight:800;font-size:15px;padding:0}
 .coin.note{width:86px;border-radius:8px;background:linear-gradient(#d9e8c9,#a8c49a);border-color:#516b44;box-shadow:none;padding:0}
+.chip{background:#fffdf6;border:1px solid #0002;border-radius:20px;padding:4px 12px;font-weight:600}
 .tray{min-height:76px;border:2px dashed var(--soft);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transition:width .2s linear}
 .ticket{display:inline-block;background:#f7e9a8;color:#2a2118;border:2px dashed #8a6a1c;padding:6px 14px;font-family:Kalam,cursive;transform:rotate(-3deg)}
@@ -247,6 +248,19 @@ button{border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);box-shadow
   </div>
 </section>
 
+<section id="lunch" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 id="lunchT"></h2></div>
+  <div class="grid2">
+    <div class="stage" style="aspect-ratio:3/2;max-height:none;width:100%;align-self:start"><img class="kb" src="img/lunch.jpg" alt="A banana leaf with red rice, meen kozhambu, fried fish and appalam on a red oxide floor"><span class="stamp">'96 13:30</span></div>
+    <div class="panel">
+      <p><span class="say" id="amma"></span></p>
+      <h3 id="leafH"></h3>
+      <div class="tray" id="leaf"></div>
+      <div class="row" id="serve" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
 <!-- CRICKET -->
 <section id="cricket" class="view band">
   <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="crickT">Coconut-bat street cricket</h2></div>
@@ -364,6 +378,7 @@ const MOMENTS=[
 {id:'bus',time:'8:00 AM',en:'Town bus to school',ta:'பள்ளிக்கு டவுன் பஸ்',den:'Be the conductor from Vadasery stand',dta:'வடசேரி ஸ்டாண்டில் கண்டக்டர் ஆகு',img:'bus',col:'#1f6b48',sk:'Conductor of the day'},
 {id:'class',time:'10:30 AM',en:'Classroom chit passing',ta:'வகுப்பில் சீட்டு அனுப்புதல்',den:"Don't get caught by Teacher",dta:'டீச்சரிடம் மாட்டாதே',img:'class',col:'#2c5d8a',sk:'Last bench hero'},
 {id:'kadai',time:'12:30 PM',en:'Petti kadai with ₹2',ta:'₹2 உடன் பெட்டிக் கடை',den:'Orange mittai, kamarkat and gum',dta:'ஆரஞ்சு மிட்டாய், கமர்கட், பபுள்கம்',img:'kadai',col:'#e9731f',sk:'Two rupee king'},
+{id:'lunch',time:'1:30 PM',en:"Amma's meen kozhambu",ta:'அம்மாவின் மீன் குழம்பு',den:'Serve the banana leaf in the right order',dta:'வாழை இலையில் சரியான வரிசையில் பரிமாறு',img:'lunch',col:'#b8461f',sk:'Meen kozhambu fan'},
 {id:'cricket',time:'4:30 PM',en:'Coconut-bat cricket',ta:'தென்னை மட்டை கிரிக்கெட்',den:'Street pitch, tennis ball, one-pitch catch',dta:'தெரு பிட்ச், டென்னிஸ் பந்து',img:'lane',col:'#c63a2c',sk:'Street Sachin'},
 {id:'cards',time:'5:30 PM',en:'Wrestling card battle',ta:'மல்யுத்த கார்டு சண்டை',den:'Higher number takes both cards',dta:'பெரிய எண் இரண்டையும் வெல்லும்',img:'w0',col:'#22408f',sk:'Card champion'},
 {id:'power',time:'6:30 PM',en:'Power cut and shadow puppets',ta:'கரண்ட் கட்டும் நிழல் பொம்மையும்',den:'Find things in the dark with a torch',dta:'இருட்டில் டார்ச்சுடன் தேடு',img:'power',col:'#3a2a14',sk:'Torch master'},
@@ -417,9 +432,9 @@ function route(){
   const id=(location.hash||'#home').slice(1);cur=playable.some(m=>m.id===id)?id:'home';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===cur));
   window.scrollTo(0,0);stopCricket();clearInterval(bus.timer);
-  if(cur==='bus')busStart();if(cur==='kadai')kadaiStart();if(cur==='cricket')crickStart();if(cur==='cards')cardStart();if(cur==='kolam')requestAnimationFrame(kolamStart);if(cur==='class')classStart();if(cur==='power')powerStart();if(cur==='tv')requestAnimationFrame(tvStart);if(cur==='tape')tapeStart();if(cur==='slam')slamStart();
+  if(cur==='bus')busStart();if(cur==='kadai')kadaiStart();if(cur==='lunch')lunchStart();if(cur==='cricket')crickStart();if(cur==='cards')cardStart();if(cur==='kolam')requestAnimationFrame(kolamStart);if(cur==='class')classStart();if(cur==='power')powerStart();if(cur==='tv')requestAnimationFrame(tvStart);if(cur==='tape')tapeStart();if(cur==='slam')slamStart();
 }
-function refresh(){if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='cards')cardRender()}
+function refresh(){if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='lunch')lunchRender();if(cur==='cards')cardRender()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){actx();location.hash=g.dataset.go}if(e.target.closest('[data-home]'))location.hash='home'});
 addEventListener('hashchange',route);
 
@@ -461,7 +476,7 @@ function busResult(ok,msg){
 const bus_=bus;
 
 /* ---------- KADAI ---------- */
-const ITEMS=[['Orange mittai','ஆரஞ்சு மிட்டாய்',10,'j0'],['Kadalai (roasted peanuts)','வறுத்த கடலை',25,'j1'],['Kamarkat','கமர்கட்',25,'j2'],['Elanthapazham','இலந்தைப் பழம்',10,'j3'],['Bubble gum + tattoo','பபுள்கம் + டாட்டூ',50,'j4'],['Goli soda','கோலி சோடா',100,'j5'],['Vazhaipazham (banana)','வாழைப்பழம்',50,'j6']];
+const ITEMS=[['Orange mittai','ஆரஞ்சு மிட்டாய்',10,'j0'],['Kadalai (roasted peanuts)','வறுத்த கடலை',25,'j1'],['Kamarkat','கமர்கட்',25,'j2'],['Elanthapazham','இலந்தைப் பழம்',10,'j3'],['Bubble gum + tattoo','பபுள்கம் + டாட்டூ',50,'j4'],['Goli soda','கோலி சோடா',100,'j5'],['Vazhaipazham (banana)','வாழைப்பழம்',50,'j6'],['Nannari sarbath','நன்னாரி சர்பத்',75,'j7']];
 const TATS=['a flying horse','a cricket bat','a rocket','a cobra','a star','Hero Number 1','a heart with an arrow'];
 let bag=[];
 function kadaiStart(){bag=[];$('#tattoo').textContent='';kadaiRender()}
@@ -477,6 +492,29 @@ $('#jars').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;bag.p
 $('#bag').onclick=e=>{const b=e.target.closest('[data-back]');if(!b)return;bag.splice(+b.dataset.back,1);kadaiRender()};
 $('#payBtn').onclick=()=>{const gum=bag.filter(i=>i===4).length;$('#tattoo').textContent=gum?L(`Inside the gum wrapper: a tattoo of ${TATS[Math.floor(Math.random()*TATS.length)]}! Lick, press on your hand, wait 10 seconds.`,`கம் கவருக்குள் ஒரு டாட்டூ! நக்கி கையில் ஒட்டு, 10 வினாடி காத்திரு.`):'';award('kadai');bag=[];kadaiRender()};
 
+
+/* ---------- LUNCH ---------- */
+const DISH=[['Sprinkle water on the leaf','இலையில் தண்ணீர் தெளி','Good. Now the rice, steaming hot!','சரி. இப்போ சூடான சோறு!'],
+['Red rice','சிவப்பு அரிசி சோறு','Make a hole in the middle for the kozhambu.','நடுவில் குழம்புக்கு குழி பண்ணு.'],
+['Meen kozhambu','மீன் குழம்பு','Thick, tangy, with fresh fish from Colachel. Smell it!','கொளச்சல் மீன், புளிப்பு குழம்பு. வாசனை பாரு!'],
+['Meen varuval (fried fish)','மீன் வறுவல்','Only two pieces. Your brother also needs!','ரெண்டு துண்டு தான். அண்ணனுக்கும் வேணும்!'],
+['Appalam','அப்பளம்','Crunch it over the rice, like Appa does.','அப்பா மாதிரி சோத்து மேல நொறுக்கு.'],
+['Moru (buttermilk)','மோர்','Finish with moru rice. Now go wash your hand, no cricket in the sun!','மோர் சோறு முடி. கை கழுவு, வெயில்ல கிரிக்கெட் கிடையாது!']];
+let ln={i:0,order:[]};
+function lunchStart(){ln.i=0;ln.order=[...DISH.keys()].sort(()=>Math.random()-.5);lunchRender(L('Amma: "Sit down, sit down! Serve your leaf properly, in the right order."','அம்மா: "உக்காரு! இலையை ஒழுங்கா வரிசையா பரிமாறு."'))}
+function lunchRender(msg){
+  $('#lunchT').textContent=L("Sunday lunch: Amma's meen kozhambu",'ஞாயிறு சாப்பாடு: அம்மாவின் மீன் குழம்பு');
+  $('#leafH').textContent=L('On my banana leaf','என் வாழை இலையில்');
+  if(msg)$('#amma').textContent=msg;
+  $('#leaf').innerHTML=ln.i?DISH.slice(0,ln.i).map(d=>`<span class="chip">${esc(L(d[0],d[1]))}</span>`).join(''):'<span class="hand">…</span>';
+  $('#serve').innerHTML=ln.order.filter(k=>k>=ln.i).map(k=>`<button data-dish="${k}">${esc(L(DISH[k][0],DISH[k][1]))}</button>`).join('')||`<button class="go" id="againLunch">${esc(L('Second helping','இன்னொரு முறை'))}</button>`;
+}
+$('#serve').onclick=e=>{
+  if(e.target.id==='againLunch'){lunchStart();return}
+  const b=e.target.closest('[data-dish]');if(!b)return;const k=+b.dataset.dish;
+  if(k===ln.i){ln.i++;sfx('coin');const d=DISH[k];lunchRender('Amma: "'+L(d[2],d[3])+'"');if(ln.i===DISH.length)award('lunch')}
+  else{sfx('glass');lunchRender(L('Amma: "Aiyo, not yet! What comes first on a leaf?"','அம்மா: "ஐயோ, இன்னும் இல்லை! இலையில முதல்ல என்ன?"'))}
+};
 /* ---------- CRICKET ---------- */
 const cv=$('#pitch'),cx=cv.getContext('2d');
 const cr={runs:0,wk:0,balls:0,ball:null,raf:0,msg:'',over:false,sw:null};
