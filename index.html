@@ -715,7 +715,7 @@ const CH=[{en:'Tom & Jerry',ta:'டாம் & ஜெர்ரி',id:'ZcopvkSgB
 const tv={target:0,q:0,raf:0,locked:false};
 function tvStart(){tv.target=60+Math.floor(Math.random()*240);tv.locked=false;$('#ant').value=0;$('#channels').hidden=true;tvOff();tvUpd();cancelAnimationFrame(tv.raf);tvLoop()}
 function tvUpd(){const d=Math.abs(+$('#ant').value-tv.target);tv.q=Math.max(0,1-d/90);
-  $('#tvMsg').textContent=tv.locked?L('Clear picture! Amma shouts from the kitchen: "Keep it there!" Pick a programme.','படம் தெளிவு! அம்மா: "அப்படியே வை!" நிகழ்ச்சியைத் தேர்ந்தெடு.'):tv.q>.8?L('Almost… a little more…','கிட்டத்தட்ட… இன்னும் கொஞ்சம்…'):tv.q>.4?L('Shapes are coming through the snow!','பனிக்குள் உருவங்கள் தெரிகின்றன!'):L('Only snow. Anna on the terrace: "Now? Now?"','வெறும் பனி. மாடியில் அண்ணன்: "இப்போ? இப்போ?"');
+  $('#tvMsg').textContent=tv.locked?L('Clear picture! Amma shouts from the kitchen: "Keep it there!" Pick a programme.','படம் தெளிவு! அம்மா: "அப்படியே வை!" நிகழ்ச்சியைத் தேர்ந்தெடு.'):tv.q>.8?L('Almost… a little more…','கிட்டத்தட்ட… இன்னும் கொஞ்சம்…'):tv.q>.4?L('Shapes are coming through the snow!','பனிக்குள் உருவங்கள் தெரிகின்றன!'):L('Only snow. Annen on the terrace: "Now? Now?"','வெறும் பனி. மாடியில் அண்ணன்: "இப்போ? இப்போ?"');
   if(!tv.locked&&tv.q>.95){tv.locked=true;sfx('win');award('tv');$('#channels').hidden=false;$('#channels').innerHTML=CH.map((c,i)=>`<button data-ch="${i}">${esc(L(c.en,c.ta))}</button>`).join('')+`<div id="tvPlayer" style="width:100%"></div>`;tvUpd()}}
 $('#ant').addEventListener('input',()=>{if(tv.locked&&tv.q<.6){tv.locked=false;$('#channels').hidden=true}tvUpd()});
 $('#channels').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const c=CH[+b.dataset.ch];
@@ -765,7 +765,7 @@ lunch:['amma','Amma','அம்மா','ஏ பிள்ள, வெயில்�
 cricket:['cricket','Street friend','தெரு நண்பன்','வா மக்கா, விளையாடலாம்! தென்னை மட்டை ரெடி. நீ முதல்ல பேட்டிங், ஒன் பிட்ச் கேட்ச் அவுட்டு, சரியா?','"Come makka, let\'s play! The coconut bat is ready. You bat first, one-pitch catch is out, okay?"'],
 cards:['cards','Card rival','கார்டு நண்பன்','கார்டு எடு மக்கா! யார் கார்டுல வெயிட் அதிகமோ, அவனுக்கு ரெண்டு கார்டும்!','"Pick a card, makka! Whoever\'s card weighs more takes both!"'],
 power:['power','Amma','அம்மா','அய்யோ, கரண்ட் போச்சு! லாந்தர் எடு மக்கா. தீப்பெட்டி எங்க வச்சே?','"Aiyo, power cut! Get the lantern, makka."'],
-tv:['tv','Little brother','தம்பி','அண்ணா, மாடிக்குப் போய் ஆன்டெனாவைத் திருப்பு! ஒண்ணுமே தெரியல, எல்லாம் புள்ளி புள்ளியா இருக்கு!','"Anna, go up and turn the antenna! Nothing shows, it\'s all dots!"'],
+tv:['tv','Little brother','தம்பி','அண்ணென், மாடிக்குப் போய் ஆன்டெனாவைத் திருப்பு! ஒண்ணுமே தெரியல, எல்லாம் புள்ளி புள்ளியா இருக்கு!','"Annen, go up and turn the antenna! Nothing shows, it\'s all dots!"'],
 tape:['tape','Cousin','மச்சான்','கேசட் சுருண்டு போச்சு மக்கா. பென்சில் குடு, சுத்தி சரி பண்ணுவோம். ராஜா பாட்டு கேக்கணும்!','"The tape got tangled, makka. Give me a pencil!"'],
 slam:['slam','Best friend','நண்பி','லீவு விட்டாச்சு! என் ஸ்லாம் புக்கில எழுது மக்கா. மறந்துடாதே, லெட்டர் போடு!','"Holidays! Write in my slam book, makka!"']};
 let voiceAud=null,voiceId=null;

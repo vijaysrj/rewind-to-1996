@@ -1,0 +1,17 @@
+name: Bake voice clips
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          curl -sfL "https://rewind-to-1996.vercel.app/api/say?v=3&id=tv" -o /tmp/tv.wav
+          ffmpeg -loglevel error -y -i /tmp/tv.wav -ac 1 -b:a 64k audio/tv.mp3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio && git commit -m "Re-bake TV voice clip (annen)" && git push
