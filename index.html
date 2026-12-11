@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind to 1996</title>
+<meta name="claude:search" content="A playful nostalgia web app that lets you relive a 90s childhood day in Nagercoil, Tamil Nadu. Play small memory games: be a town bus conductor giving change, spend two rupees at a petti kadai, bat in coconut-bat street cricket and play a wrestling trump card battle. Warm illustrated look with Western Ghats hills, coconut trees and notebook stickers, in Tamil and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;600;700&family=Kalam:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, silly, a little faded; a kid's day remembered by a grown-up.
+   IDEA: a brown-paper school notebook with a timetable of one 1996 Nagercoil day.
+   PICTURE: an illustrated Nagercoil street at the current hour: Ghats, temple, coconut trees, a town bus.
+   COLOUR and TYPE: bus green, mustard yellow, temple red on notebook paper; Baloo Thambi 2 + Kalam handwriting.
+   LAYOUT: scene on top, hanging-time timetable below, sticker strip, each moment opens full-screen. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ead2,#1b1d2b);--paper:light-dark(#fbf5e4,#25283a);--ink:light-dark(#2a2118,#f3ead6);
+--soft:light-dark(#6d5d4a,#b9ae98);--line:light-dark(#b9cde8,#3a4160);--green:#1f6b48;--yellow:#f2b632;--red:#c63a2c;--blue:light-dark(#22408f,#9db6ff);
+--card:light-dark(#fffaf0,#2c3046)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Hind Madurai",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:6px 14px;font-weight:600}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button.go{background:var(--green);color:#fff;border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance}
+.hand{font-family:Kalam,cursive}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(4vw,14px);background:var(--green);color:#fff8e6}
+header h1{font-size:clamp(26px,4vw,38px);font-weight:800}
+header h1 small{display:block;font-size:15px;font-weight:600;color:var(--yellow)}
+header .sp{flex:1}
+header button{border-color:#fff8e6;background:transparent;color:#fff8e6}
+.scene{position:relative;height:clamp(240px,46vh,440px);overflow:hidden;border-bottom:6px solid var(--yellow)}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:1240px;margin:auto}
+.note{background:var(--paper);border-radius:6px;box-shadow:0 2px 0 var(--line),0 10px 30px #0002;background-image:repeating-linear-gradient(transparent 0 37px,var(--line) 37px 38px);padding:22px clamp(14px,3vw,34px);border-left:6px double var(--red)}
+.note h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+.tt{list-style:none;margin:0;padding:0}
+.tt li{display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.tt .time{font:700 clamp(20px,2.6vw,28px)/1 Kalam,cursive;color:var(--blue);white-space:nowrap}
+.tt b{font-size:19px}.tt p{margin:0;color:var(--soft);font-size:15px}
+.tt li.soon{opacity:.5}
+.tt .tag{font-size:13px;color:var(--soft)}
+.stk{font-size:28px}
+.stickers{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.sticker{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;text-align:center;font:700 13px/1.1 Kalam,cursive;border:3px dashed var(--soft);color:var(--soft);padding:8px}
+.sticker.on{border:3px solid #fff;color:#fff;transform:rotate(-6deg);box-shadow:0 4px 10px #0003}
+.foot{font-size:14px;color:var(--soft);text-align:center;padding:24px}
+/* game screens */
+.view{display:none}.view.show{display:block}
+.gtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gtop h2{font-size:clamp(26px,3.6vw,40px);flex:1}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.big{font-size:clamp(22px,3vw,30px);font-weight:800}
+.say{font-family:Kalam,cursive;font-size:clamp(19px,2.4vw,24px);background:#fff;color:#2a2118;border-radius:18px;padding:10px 16px;position:relative;display:inline-block;border:2px solid #2a2118}
+.coin{width:64px;height:64px;border-radius:50%;border:3px solid #8a6a1c;background:radial-gradient(circle at 35% 30%,#fff3b0,#d8b04a 60%,#a5822c);color:#3a2a08;font-weight:800;font-size:15px;padding:0}
+.coin.note{width:86px;border-radius:8px;background:linear-gradient(#d9e8c9,#a8c49a);border-color:#516b44;box-shadow:none;padding:0}
+.tray{min-height:76px;border:2px dashed var(--soft);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transition:width .2s linear}
+.ticket{display:inline-block;background:#f7e9a8;color:#2a2118;border:2px dashed #8a6a1c;padding:6px 14px;font-family:Kalam,cursive;transform:rotate(-3deg)}
+.fares{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;font-size:15px}
+.fares span:nth-child(even){text-align:right;white-space:nowrap;font-weight:700}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.jars{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.jar{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:20px 20px 12px 12px;background:linear-gradient(#ffffff55,#ffffff11);border:2px solid var(--ink);min-height:150px}
+.jar .lid{width:60%;height:12px;background:var(--red);border-radius:4px}
+.jar .sw{font-size:13px;color:var(--soft)}
+.jar .pr{font-weight:800}
+.dot{width:30px;height:30px;border-radius:50%;display:inline-block;margin:6px 2px 0;box-shadow:inset -4px -4px 0 #0002}
+#pitch{width:100%;height:min(62vh,520px);display:block;border-radius:16px;border:2px solid var(--ink);touch-action:manipulation;background:#c9a874}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}.vs{text-align:center}}
+.wcard{border-radius:14px;padding:12px;background:linear-gradient(160deg,#ffcf3f,#e9731f);color:#1d130a;border:3px solid #1d130a;box-shadow:4px 4px 0 #1d130a}
+.wcard.cpu.hide{background:repeating-linear-gradient(45deg,#22408f 0 12px,#1b3373 12px 24px)}
+.wcard.cpu.hide *{visibility:hidden}
+.wcard h3{font-size:22px}.wcard svg{width:100%;height:120px;background:#fff6;border-radius:8px;margin:6px 0}
+.stat{display:flex;justify-content:space-between;width:100%;margin:4px 0;border:2px solid #1d130a;background:#fff8;color:#1d130a;min-height:44px}
+.stat.win{background:#7be08a}.stat.lose{background:#ff8f7a}
+.vs{font:800 32px Kalam,cursive;color:var(--red)}
+.slam textarea,.slam input{width:100%;font:17px Kalam,cursive;padding:10px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:30px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media(max-width:600px){.tt li{grid-template-columns:4.6em minmax(0,1fr)}.tt li>:last-child{grid-column:2}}
+
+/* realism pass: film print materials instead of cartoon outlines */
+body{font-family:"Hind Madurai",system-ui,sans-serif}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{background:linear-gradient(180deg,#1c5a3e,#174a33);box-shadow:0 2px 8px #0004}
+header h1{font-weight:700;letter-spacing:-.01em}
+button{border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);box-shadow:0 1px 0 #fff6 inset,0 2px 4px #0002;background:linear-gradient(var(--card),color-mix(in srgb,var(--card) 88%,#000))}
+.panel{border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:6px;box-shadow:0 1px 2px #0002,0 12px 28px #0002;background:var(--card) linear-gradient(170deg,#fff3,transparent 40%)}
+.scene .photo{position:absolute;inset:0;filter:sepia(.35) saturate(.8) contrast(.92) brightness(1.04)}
+.scene::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#3a220a55 100%),linear-gradient(#ffb86a22,#ffe2b022)}
+.stamp{position:absolute;right:4%;bottom:12%;z-index:2;font:22px "Share Tech Mono",monospace;color:#ff8a1f;text-shadow:0 0 6px #ff6a00aa;letter-spacing:.06em}
+.say{font-family:"Hind Madurai",sans-serif;background:#fffdf6;border:1px solid #0002;border-radius:4px;box-shadow:0 2px 6px #0002}
+.coin{border:none;color:#2b2b2b;font-size:14px;box-shadow:0 3px 5px #0005,inset 0 0 0 4px #0001,inset 0 0 0 6px #ffffff40,inset -6px -8px 14px #0003;background:radial-gradient(circle at 32% 28%,#ffffff,#d6d9dc 35%,#9ea3a8 75%,#7b8086)}
+.coin[data-c="25"],.coin[data-rm]{}
+.coin.note{width:96px;height:52px;border-radius:2px;border:none;color:#3b2a3f;background:linear-gradient(100deg,#d9c7e8,#efe4f4 45%,#cdb6de);box-shadow:0 2px 4px #0004}
+.coin.note.n10{background:linear-gradient(100deg,#e7b98d,#f6dcc0 45%,#d9a170);color:#4a2a10}
+.ticket{background:#efe3b0;border:none;border-left:2px dashed #9b8a54;box-shadow:0 2px 4px #0003;font:15px "Share Tech Mono",monospace;padding:8px 14px}
+.jar{border:none;border-radius:40% 40% 14px 14px/18% 18% 14px 14px;background:linear-gradient(90deg,#ffffff22,#ffffff88 30%,#ffffff22 60%,#ffffff55);box-shadow:inset 0 0 0 2px #ffffff99,0 8px 16px #0003}
+.jar .lid{height:14px;background:linear-gradient(#e34a3a,#a52a1e);border-radius:3px;box-shadow:0 2px 2px #0003}
+.dot{box-shadow:inset -4px -5px 6px #0004,inset 3px 3px 4px #fff6}
+#pitch{border:none;border-radius:4px;box-shadow:0 10px 28px #0004}
+.wcard{background:linear-gradient(160deg,#f4d27a,#d98a3a);border:6px solid #fbf6ea;border-radius:10px;box-shadow:0 2px 3px #0003,0 14px 26px #0003;position:relative;overflow:hidden}
+.wcard::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff55 45%,transparent 60%)}
+.wcard.cpu.hide{border-color:#fbf6ea}
+.stat{border:1px solid #0003;box-shadow:none;background:#fff9}
+.note{box-shadow:0 1px 2px #0002,0 16px 36px #0003}
+.sticker.on{border:none;box-shadow:0 3px 6px #0004,inset 0 0 0 3px #ffffff80}
+
+.scene{height:clamp(280px,58vh,560px);background:#2a1d10}
+.scene .photo{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.kb{animation:kb 28s ease-in-out infinite alternate;transform-origin:60% 55%}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-2%,-1.5%)}}
+.leak{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 0% 20%,#ff7a1a66,transparent 40%);animation:leak 9s ease-in-out infinite alternate}
+@keyframes leak{0%{opacity:.2}50%{opacity:.8}100%{opacity:.35;transform:translateX(6%)}}
+.hero-txt{position:absolute;left:max(4vw,14px);bottom:10%;z-index:2;max-width:min(560px,80vw)}
+.hero-txt p{margin:0;font-size:clamp(22px,3.4vw,40px);line-height:1.15;color:#fff8e6;text-shadow:0 2px 12px #000c}
+.banner{position:relative;height:clamp(160px,30vh,300px);overflow:hidden;border-radius:6px;margin-bottom:16px;box-shadow:0 10px 26px #0004}
+.banner img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) saturate(.85)}
+.banner .stamp{bottom:10px;font-size:18px}
+.tt li{grid-template-columns:6.2em 64px minmax(0,1fr) auto}
+.tt .th{width:64px;height:48px;object-fit:cover;border-radius:3px;border:3px solid #fff;box-shadow:0 2px 5px #0003;transform:rotate(-3deg)}
+.tt .th.no{background:var(--line);opacity:.5}
+@media(max-width:600px){.tt li{grid-template-columns:4.6em 52px minmax(0,1fr)}.tt .th{width:52px;height:40px}.tt li>:last-child{grid-column:3}}
+.pax{display:flex;gap:14px;align-items:flex-start}
+.pax img{width:92px;height:92px;object-fit:cover;border-radius:4px;border:4px solid #fff;box-shadow:0 3px 8px #0004;transform:rotate(-2deg);flex:none}
+.drop{animation:drop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes drop{from{transform:translateY(-40px) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+.ticket{animation:tk .5s ease-out;position:relative}
+.ticket::after{content:"";position:absolute;right:10px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--card);box-shadow:inset 0 1px 2px #0006}
+@keyframes tk{from{transform:translateY(20px) rotate(8deg);opacity:0}to{transform:rotate(-3deg);opacity:1}}
+.jar{padding:0;overflow:hidden;background:#fff3;justify-content:flex-start}
+.jar img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.jar span{padding:0 8px}.jar .pr{padding-bottom:8px}
+.jar:active img{transform:scale(.96)}
+#pitch{aspect-ratio:3/2;height:auto;max-height:70vh;background:#c9a874}
+.wcard{padding:10px;perspective:800px}
+.wcard img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:4px;margin:6px 0}
+.wcard.cpu{transition:transform .5s}
+.wcard.cpu.flip{animation:flip .55s ease-out}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.cards{max-width:820px;margin-inline:auto}.wcard img{aspect-ratio:4/3;object-position:50% 20%}
+@media(prefers-reduced-motion:reduce){.kb,.leak,.drop,.ticket,.wcard.cpu.flip{animation:none}}
+
+.stage{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 10px 26px #0004;background:#222;aspect-ratio:3/2;max-height:72vh;margin-inline:auto}
+.stage>img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.2) saturate(.9)}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.stage .stamp{bottom:10px;font-size:18px}
+.tchr{position:absolute;left:62%;top:20%;transform:translateX(-50%);background:#000c;color:#fff;padding:6px 14px;border-radius:20px;font:700 16px "Hind Madurai";white-space:nowrap}
+.tchr.warn{background:#e9a31f;color:#000}.tchr.look{background:var(--red)}
+.stage.dark>img{filter:brightness(.55) sepia(.3)}
+.stage.lit>img{filter:sepia(.2);transition:filter 1.2s}
+.torch{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 140px at var(--x,50%) var(--y,50%),transparent 0,transparent 55%,#000d 100%)}
+.stage.lit .torch{display:none}
+.stage .spot{position:absolute;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;min-height:0;box-shadow:none;padding:0}
+.stage .spot.got{border:3px solid #ffd35a;box-shadow:0 0 18px #ffd35a}
+.tvscr{left:40.9%!important;top:30.5%!important;width:18.4%!important;height:20.3%!important;border-radius:10px}
+.chan{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.starrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.starrow figure{margin:0;background:#fff;padding:8px 8px 4px;box-shadow:0 3px 8px #0003;transform:rotate(-1.5deg);color:#2a2118}
+.starrow figure:nth-child(even){transform:rotate(1.5deg)}
+.starrow img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;display:block;background:#ccc}
+.starrow figcaption{font:600 14px "Hind Madurai";padding-top:4px}.starrow small{display:block;font-size:11px;color:#6d5d4a;font-weight:400}
+.reel{position:absolute;left:66%;top:42%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;cursor:grab;touch-action:none;border:3px dashed #ffd35a99}
+.songs{display:grid;gap:8px;margin-top:10px}
+.songs button{display:flex;justify-content:space-between;gap:10px;text-align:left;width:100%}
+.songs small{color:var(--soft);font-weight:400}
+#player iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:6px;margin-top:12px}
+.yt{display:block;margin-top:12px;padding:14px;border:2px dashed var(--soft);border-radius:8px}
+.slam label{display:block;margin-top:8px;font-weight:600}
+.slampage{background:var(--paper);background-image:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);padding:12px 14px;margin-bottom:12px;border-left:4px solid var(--red);font:16px/28px Kalam,cursive;position:relative}
+.slampage b{font-family:"Hind Madurai"}.slampage button{position:absolute;right:6px;top:6px;min-height:36px;padding:2px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span data-t="title">Rewind to 1996</span><small data-t="sub">One day as a kid in Nagercoil</small></h1>
+  <span class="sp"></span>
+  <button id="langBtn" aria-label="Switch language">தமிழ்</button>
+  <button id="musicBtn" aria-pressed="false">▶ <span data-t="tape">Play tape</span></button>
+</header>
+
+<main>
+<section id="home" class="view show">
+  <div class="scene" aria-label="A faded 1996 photo of a Nagercoil street with coconut palms, tiled houses, a tea shop and a town bus">
+    <img class="photo kb" src="img/street.jpg" alt="">
+    <div class="leak"></div>
+    <div class="hero-txt"><p class="hand" data-t="heroLine">Nagercoil, 1996. School is about to start.</p></div>
+    <span class="stamp" id="stamp"></span>
+  </div>
+
+  <div class="band">
+    <div class="note">
+      <h2 data-t="ttHead">Today's timetable</h2>
+      <p class="hand" data-t="ttSub">Tap a time to go back. Finish it and you earn a sticker.</p>
+      <ul class="tt" id="tt"></ul>
+      <h3 style="margin-top:22px;font-size:24px" data-t="stkHead">My sticker collection</h3>
+      <div class="stickers" id="stickers"></div>
+    </div>
+  </div>
+  <p class="foot" data-t="foot">All characters, brands and music here are original, made for fun. Best with sound on.</p>
+</section>
+
+<!-- BUS -->
+<section id="bus" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="busT">Town bus: you are the conductor</h2></div>
+  <div class="banner"><img class="kb" src="img/bus.jpg" alt="Inside a crowded 1996 town bus with a conductor in khaki"><span class="stamp">'96 VADASERY</span></div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><span class="hand" id="busCount"></span><span class="hand" id="busScore"></span></div>
+      <div class="bar" style="margin:8px 0 14px"><i id="busTime" style="width:100%"></i></div>
+      <div class="pax"><img id="busPax" src="img/p0.jpg" alt=""><p style="margin:0"><span class="say" id="busSay"></span></p></div>
+      <p id="busNeed" class="big"></p>
+      <div class="tray" id="busTray" aria-label="Change to give"></div>
+      <p class="hand" id="busTotal"></p>
+      <div class="row" id="busCoins"></div>
+      <div class="row" style="margin-top:12px"><button id="busClear" data-t="clear">Take back</button><button class="go" id="busGive" data-t="give">Punch ticket and give change</button></div>
+      <p id="busMsg"></p>
+    </div>
+    <div class="panel">
+      <h3 data-t="fareH">Fare chart from Vadasery</h3>
+      <div class="fares" id="fares" style="margin-top:8px"></div>
+      <p class="hand" data-t="busTip" style="margin-top:14px">Fare × tickets, then give back the extra. Be quick before the next stop!</p>
+    </div>
+  </div>
+</section>
+
+<!-- KADAI -->
+<section id="kadai" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="kadaiT">Petti kadai: spend exactly ₹2</h2></div>
+  <div class="banner"><img class="kb" src="img/kadai.jpg" alt="Annachi's petti kadai with glass jars of sweets and goli soda"><span class="stamp">'96 12:30</span></div>
+  <div class="grid2">
+    <div class="panel"><div class="jars" id="jars"></div></div>
+    <div class="panel">
+      <p><span class="say" id="annachi"></span></p>
+      <p class="big" id="purse"></p>
+      <h3 data-t="bag">In my paper bag</h3>
+      <div class="tray" id="bag"></div>
+      <p class="hand" data-t="bagTip">Tap an item in the bag to put it back.</p>
+      <div class="row"><button class="go" id="payBtn" data-t="pay">Pay Annachi</button></div>
+      <p id="tattoo"></p>
+    </div>
+  </div>
+</section>
+
+<!-- CRICKET -->
+<section id="cricket" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="crickT">Coconut-bat street cricket</h2></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="big" id="score"></span><span class="hand" id="balls"></span></div>
+  <canvas id="pitch" aria-label="Street cricket pitch. Tap or press space to swing."></canvas>
+  <div class="row" style="margin-top:12px"><button class="go" id="bowlBtn" data-t="bowl">Bowl!</button><span class="hand" data-t="crickTip">Tap the pitch or press space to swing just as the ball reaches your bat. Break Maami's window and the game is over.</span></div>
+</section>
+
+<!-- CARDS -->
+<section id="cards" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="cardT">Wrestling card battle</h2></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="hand" id="deckInfo"></span><span class="hand" id="cardMsg"></span></div>
+  <div class="cards">
+    <div class="wcard" id="myCard"></div>
+    <div class="vs">vs</div>
+    <div class="wcard cpu hide" id="cpuCard"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="go" id="nextCard" data-t="next" disabled>Next card</button><span class="hand" data-t="cardTip">Pick your card's best stat. Higher number wins both cards.</span></div>
+</section>
+
+<!-- KOLAM -->
+<section id="kolam" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="kolamT">Dawn kolam: join the dots</h2></div>
+  <div class="stage" id="kolamStage"><img src="img/kolam.jpg" alt="A freshly washed doorstep at dawn with a brass pot of rice flour"><canvas id="kolamCv"></canvas><span class="stamp">'96 06:30</span></div>
+  <p class="hand" id="kolamMsg"></p>
+  <div class="row"><button id="kolamNew" data-t="kolamNew">New kolam</button></div>
+</section>
+
+<!-- CLASSROOM -->
+<section id="class" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="classT">Pass the chit to the last bench</h2></div>
+  <div class="stage" id="classStage"><img src="img/class.jpg" alt="A 1990s classroom with the teacher writing on the blackboard"><div class="tchr" id="tchr"></div><span class="stamp">'96 10:30</span></div>
+  <div class="panel" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between"><b id="chitWho"></b><span class="hand" id="chitLives"></span></div>
+    <div class="bar" style="margin:10px 0"><i id="chitBar" style="width:0;background:var(--green)"></i></div>
+    <p class="hand" data-t="classTip">Hold the button to pass the chit along the bench. Let go the moment Teacher starts to turn around!</p>
+    <button class="go big" id="chitBtn" style="width:100%;min-height:64px;user-select:none;touch-action:none" data-t="hold">Hold to pass the chit</button>
+  </div>
+</section>
+
+<!-- POWER CUT -->
+<section id="power" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="powerT">Power cut! Find things with the torch</h2></div>
+  <div class="stage dark" id="powerStage"><img src="img/power.jpg" alt="A living room lit by a candle and a lantern during a power cut"><div class="torch" id="torch"></div><span class="stamp">'96 18:42</span></div>
+  <p class="hand" id="powerMsg"></p>
+  <div class="row" id="powerList"></div>
+</section>
+
+<!-- TV -->
+<section id="tv" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="tvT">Sunday evening TV: fix the antenna</h2></div>
+  <div class="stage" id="tvStage"><img src="img/tv.jpg" alt="Kids sitting in front of a CRT television in a wooden cabinet showing static"><canvas id="tvCv" class="tvscr"></canvas><span class="stamp">'96 19:00</span></div>
+  <div class="panel" style="margin-top:14px">
+    <label class="hand" for="ant" data-t="antL">Turn the antenna on the terrace</label>
+    <input type="range" id="ant" min="0" max="360" value="0" style="width:100%;min-height:44px">
+    <p class="hand" id="tvMsg"></p>
+    <div id="channels" class="chan" hidden></div>
+  </div>
+  <div id="stars" class="panel" style="margin-top:14px" hidden>
+    <h3 data-t="starsH">Sunday movie stars</h3>
+    <div class="starrow" id="starRow"></div>
+  </div>
+</section>
+
+<!-- CASSETTE -->
+<section id="tape" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="tapeT">Fix the cassette, then play the radio</h2></div>
+  <div class="stage" id="tapeStage"><img src="img/tape.jpg" alt="A cassette with tangled tape and a pencil in the spool, next to a two-in-one player"><div class="reel" id="reel" aria-label="Spin the pencil"></div><span class="stamp">'96 20:30</span></div>
+  <div class="panel" style="margin-top:14px">
+    <div class="bar"><i id="tapeBar" style="width:0;background:#8a5a2b"></i></div>
+    <p class="hand" id="tapeMsg"></p>
+    <button id="windBtn" data-t="wind">Turn the pencil</button>
+  </div>
+  <div id="radio" class="panel" style="margin-top:14px" hidden>
+    <h3 data-t="radioH">Raja's radio: official uploads</h3>
+    <div id="songs" class="songs"></div>
+    <div id="player"></div>
+  </div>
+</section>
+
+<!-- SUMMER + SLAM BOOK -->
+<section id="slam" class="view band">
+  <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="slamT">Summer holidays and the slam book</h2></div>
+  <div class="banner"><img class="kb" style="object-position:50% 25%" src="img/summer.jpg" alt="Kids flying kites on a terrace, one with a kuchi ice, a slam book on a mat"><span class="stamp">'96 MAY</span></div>
+  <div class="grid2">
+    <form class="panel slam" id="slamForm">
+      <h3 data-t="slamH">Fill my slam book</h3>
+      <p class="hand" data-t="slamPriv">Saved only on this phone or computer. Nobody else can see it.</p>
+      <div id="slamFields"></div>
+      <div class="row" style="margin-top:10px"><button class="go" type="submit" data-t="slamSave">Stick it in the book</button></div>
+    </form>
+    <div class="panel"><h3 data-t="slamPages">Pages so far</h3><div id="slamPages"></div></div>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={lang:'en',stk:{}};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem('r96')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('r96',JSON.stringify(store))}catch(e){}};
+
+const T={
+en:{kolamT:'Dawn kolam: join the dots',kolamNew:'New kolam',classT:'Pass the chit to the last bench',classTip:'Hold the button to pass the chit along the bench. Let go the moment Teacher starts to turn around!',hold:'Hold to pass the chit',powerT:'Power cut! Find things with the torch',tvT:'Sunday evening TV: fix the antenna',antL:'Turn the antenna on the terrace',starsH:'Sunday movie stars',tapeT:'Fix the cassette, then play the radio',wind:'Turn the pencil',radioH:"Raja's radio: official uploads",slamT:'Summer holidays and the slam book',slamH:'Fill my slam book',slamPriv:'Saved only on this phone or computer. Nobody else can see it.',slamSave:'Stick it in the book',slamPages:'Pages so far',title:'Rewind to 1996',sub:'One day as a kid in Nagercoil',tape:'Play tape',stop:'Stop tape',ttHead:"Today's timetable",ttSub:'Tap a time to go back. Finish it and you earn a sticker.',stkHead:'My sticker collection',heroLine:'Nagercoil, 1996. The school bell rings in ten minutes.',foot:'Scenes are AI-generated recreations; characters and brands are made up. Songs and cartoons play from official YouTube channels. Star photos from Wikimedia Commons with credits. Best with sound on.',back:'Home',busT:'Town bus: you are the conductor',clear:'Take back',give:'Punch ticket and give change',fareH:'Fare chart from Vadasery',busTip:'Fare × tickets, then give back the extra. Be quick before the next stop!',kadaiT:'Petti kadai: spend exactly ₹2',bag:'In my paper bag',bagTip:'Tap an item in the bag to put it back.',pay:'Pay Annachi',crickT:'Coconut-bat street cricket',bowl:'Bowl!',crickTip:"Tap the pitch or press space to swing just as the ball reaches your bat. Break Maami's window and the game is over.",cardT:'Wrestling card battle',next:'Next card',cardTip:"Pick your card's best stat. Higher number wins both cards.",play:'Play',soon:'Coming soon',got:'Sticker earned',again:'Play again'},
+ta:{kolamT:'விடியல் கோலம்: புள்ளிகளை இணை',kolamNew:'புதிய கோலம்',classT:'கடைசி பெஞ்சுக்குச் சீட்டு அனுப்பு',classTip:'பொத்தானை அழுத்திப் பிடி. டீச்சர் திரும்பும்போது விடு!',hold:'அழுத்திப் பிடித்து அனுப்பு',powerT:'கரண்ட் கட்! டார்ச்சால் தேடு',tvT:'ஞாயிறு மாலை டிவி: ஆன்டெனா சரி செய்',antL:'மாடியில் ஆன்டெனாவைத் திருப்பு',starsH:'ஞாயிறு சினிமா நட்சத்திரங்கள்',tapeT:'கேசட் சரி செய், பிறகு ரேடியோ',wind:'பென்சிலைச் சுற்று',radioH:'ராஜாவின் ரேடியோ: அதிகாரப்பூர்வ பதிவேற்றங்கள்',slamT:'கோடை விடுமுறையும் ஸ்லாம் புக்கும்',slamH:'என் ஸ்லாம் புக்கை நிரப்பு',slamPriv:'இந்த போன் அல்லது கணினியில் மட்டும் சேமிக்கப்படும்.',slamSave:'புக்கில் ஒட்டு',slamPages:'இதுவரை பக்கங்கள்',title:'மீண்டும் 1996',sub:'நாகர்கோவிலில் ஒரு சின்னப் பையனின் நாள்',tape:'கேசட் போடு',stop:'கேசட் நிறுத்து',ttHead:'இன்றைய கால அட்டவணை',ttSub:'ஒரு நேரத்தைத் தொடு, பின்னோக்கிப் போ. முடித்தால் ஸ்டிக்கர் கிடைக்கும்.',stkHead:'என் ஸ்டிக்கர் சேகரிப்பு',heroLine:'நாகர்கோவில், 1996. இன்னும் பத்து நிமிடத்தில் பள்ளி மணி.',foot:'இங்குள்ள கதாபாத்திரங்கள், பெயர்கள், இசை எல்லாம் புதியவை, விளையாட்டுக்காக. சத்தத்துடன் விளையாடுங்கள்.',back:'வீடு',busT:'டவுன் பஸ்: நீதான் கண்டக்டர்',clear:'திரும்ப எடு',give:'டிக்கெட் குத்தி மீதி கொடு',fareH:'வடசேரியிலிருந்து கட்டணம்',busTip:'கட்டணம் × டிக்கெட், மீதியைக் கொடு. அடுத்த ஸ்டாப்புக்கு முன் சீக்கிரம்!',kadaiT:'பெட்டிக் கடை: சரியாக ₹2 செலவழி',bag:'என் காகிதப் பை',bagTip:'பையில் உள்ளதைத் தொட்டால் திரும்ப வைக்கலாம்.',pay:'அண்ணாச்சிக்குக் காசு கொடு',crickT:'தென்னை மட்டை தெருக் கிரிக்கெட்',bowl:'போடு!',crickTip:'பந்து மட்டைக்கு வரும்போது தொடு அல்லது space அழுத்து. மாமி வீட்டு ஜன்னல் உடைந்தால் ஆட்டம் முடிந்தது.',cardT:'மல்யுத்த கார்டு சண்டை',next:'அடுத்த கார்டு',cardTip:'உன் கார்டின் சிறந்த எண்ணைத் தேர்ந்தெடு. பெரிய எண் இரண்டு கார்டையும் வெல்லும்.',play:'விளையாடு',soon:'விரைவில்',got:'ஸ்டிக்கர் கிடைத்தது',again:'மீண்டும் விளையாடு'}};
+const t=k=>(T[store.lang]&&T[store.lang][k])||T.en[k]||k;
+const L=(en,ta)=>store.lang==='ta'?ta:en;
+
+const MOMENTS=[
+{id:'kolam',time:'6:30 AM',en:'Kolam and the milk cycle',ta:'கோலமும் பால்காரர் சைக்கிளும்',den:'Draw the dawn kolam dot by dot',dta:'புள்ளி புள்ளியாக கோலம் போடு',img:'kolam',col:'#b5532e',sk:'Kolam queen'},
+{id:'bus',time:'8:00 AM',en:'Town bus to school',ta:'பள்ளிக்கு டவுன் பஸ்',den:'Be the conductor from Vadasery stand',dta:'வடசேரி ஸ்டாண்டில் கண்டக்டர் ஆகு',img:'bus',col:'#1f6b48',sk:'Conductor of the day'},
+{id:'class',time:'10:30 AM',en:'Classroom chit passing',ta:'வகுப்பில் சீட்டு அனுப்புதல்',den:"Don't get caught by Teacher",dta:'டீச்சரிடம் மாட்டாதே',img:'class',col:'#2c5d8a',sk:'Last bench hero'},
+{id:'kadai',time:'12:30 PM',en:'Petti kadai with ₹2',ta:'₹2 உடன் பெட்டிக் கடை',den:'Orange mittai, kamarkat and gum',dta:'ஆரஞ்சு மிட்டாய், கமர்கட், பபுள்கம்',img:'kadai',col:'#e9731f',sk:'Two rupee king'},
+{id:'cricket',time:'4:30 PM',en:'Coconut-bat cricket',ta:'தென்னை மட்டை கிரிக்கெட்',den:'Street pitch, tennis ball, one-pitch catch',dta:'தெரு பிட்ச், டென்னிஸ் பந்து',img:'lane',col:'#c63a2c',sk:'Street Sachin'},
+{id:'cards',time:'5:30 PM',en:'Wrestling card battle',ta:'மல்யுத்த கார்டு சண்டை',den:'Higher number takes both cards',dta:'பெரிய எண் இரண்டையும் வெல்லும்',img:'w0',col:'#22408f',sk:'Card champion'},
+{id:'power',time:'6:30 PM',en:'Power cut and shadow puppets',ta:'கரண்ட் கட்டும் நிழல் பொம்மையும்',den:'Find things in the dark with a torch',dta:'இருட்டில் டார்ச்சுடன் தேடு',img:'power',col:'#3a2a14',sk:'Torch master'},
+{id:'tv',time:'7:00 PM',en:'Twist the TV antenna',ta:'டிவி ஆன்டெனாவைத் திருப்பு',den:'Tom & Jerry, Popeye and movie stars',dta:'டாம் & ஜெர்ரி, பாப்பாய், நட்சத்திரங்கள்',img:'tv',col:'#6d5d4a',sk:'Antenna expert'},
+{id:'tape',time:'8:30 PM',en:'Fix the cassette with a pencil',ta:'பென்சிலால் கேசட் சரி செய்',den:"Then play Raja's radio",dta:'பிறகு ராஜாவின் ரேடியோ',img:'tape',col:'#8a5a2b',sk:'Tape doctor'},
+{id:'slam',time:'Summer',en:'Holidays and the slam book',ta:'லீவும் ஸ்லாம் புக்கும்',den:'Kites, kuchi ice and your slam book page',dta:'பட்டம், குச்சி ஐஸ், ஸ்லாம் புக்',img:'summer',col:'#e9731f',sk:'Summer champion'}];
+const playable=MOMENTS.filter(m=>m.den);
+
+function renderStatic(){
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.documentElement.lang=store.lang==='ta'?'ta':'en';
+  $('#langBtn').textContent=store.lang==='ta'?'English':'தமிழ்';
+  $('#musicBtn').innerHTML=(music?'■ ':'▶ ')+'<span>'+t(music?'stop':'tape')+'</span>';
+  $('#tt').innerHTML=MOMENTS.map(m=>{
+    const on=!!m.den,got=store.stk[m.id];
+    return `<li class="${on?'':'soon'}"><span class="time">${m.time==='Summer'?L('Summer','கோடை'):m.time}</span>${on?`<img class="th" src="img/${m.img}.jpg" alt="">`:'<span class="th no"></span>'}<div><b>${esc(L(m.en,m.ta))}</b>${on?`<p>${esc(L(m.den,m.dta))}</p>`:''}</div>${on?`<button data-go="${m.id}">${got?'<span class="stk">★</span> '+t('again'):t('play')}</button>`:`<span class="tag">${t('soon')}</span>`}</li>`}).join('');
+  $('#stickers').innerHTML=playable.map(m=>store.stk[m.id]?`<div class="sticker on" style="background:${m.col}">${esc(m.sk)}</div>`:`<div class="sticker">${esc(L(m.en,m.ta))}</div>`).join('');
+}
+function toast(msg){const e=$('#toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+function award(id){const m=MOMENTS.find(x=>x.id===id);const first=!store.stk[id];store.stk[id]=1;save();renderStatic();sfx('win');toast((first?t('got')+': ':'★ ')+m.sk)}
+
+/* sound: everything synthesised, original */
+let ac=null,music=null;
+const actx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac};
+function tone(f,d,type='triangle',v=.15,when=0){const a=actx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
+function sfx(k){
+  if(k==='coin'){tone(1800,.12,'square',.05);tone(2400,.15,'square',.04,.05)}
+  if(k==='horn'){tone(330,.5,'sawtooth',.08);tone(415,.5,'sawtooth',.06)}
+  if(k==='bell'){tone(2100,.3,'sine',.1);tone(2100,.3,'sine',.1,.18)}
+  if(k==='bat'){tone(140,.15,'square',.2);tone(90,.2,'triangle',.2)}
+  if(k==='bad'){tone(220,.3,'sawtooth',.08);tone(180,.4,'sawtooth',.08,.15)}
+  if(k==='glass'){for(let i=0;i<8;i++)tone(2500+Math.random()*3000,.2,'square',.03,i*.03)}
+  if(k==='swish'){const a=actx();if(a){const n=a.createBufferSource(),bf=a.createBuffer(1,a.sampleRate*.18,a.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(i/d.length*Math.PI)*.25;n.buffer=bf;n.connect(a.destination);n.start()}}
+  if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.1))}
+}
+/* original tune in a Mohanam-like pentatonic scale with a drone */
+const MEL=[0,2,4,7,9,7,4,2, 4,7,9,12,9,7,4,0, 2,4,2,0,-3,0,2,4, 7,4,2,4,0,-3,0,null];
+function startMusic(){
+  const a=actx();if(!a)return;let i=0;const base=261.6;
+  const step=()=>{const n=MEL[i%MEL.length];if(n!==null)tone(base*2**(n/12),.32,'triangle',.08);
+    if(i%8===0){tone(base/2,1.9,'sawtooth',.018);tone(base*0.75,1.9,'sawtooth',.012)}
+    if(i%2===0)tone(90,.06,'sine',.1);i++};
+  step();music=setInterval(step,260);
+}
+$('#musicBtn').onclick=()=>{if(music){clearInterval(music);music=null}else startMusic();$('#musicBtn').setAttribute('aria-pressed',!!music);renderStatic()};
+$('#langBtn').onclick=()=>{store.lang=store.lang==='ta'?'en':'ta';save();renderStatic();refresh()};
+
+/* routing */
+let cur='home';
+function route(){
+  const id=(location.hash||'#home').slice(1);cur=playable.some(m=>m.id===id)?id:'home';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===cur));
+  window.scrollTo(0,0);stopCricket();clearInterval(bus.timer);
+  if(cur==='bus')busStart();if(cur==='kadai')kadaiStart();if(cur==='cricket')crickStart();if(cur==='cards')cardStart();if(cur==='kolam')requestAnimationFrame(kolamStart);if(cur==='class')classStart();if(cur==='power')powerStart();if(cur==='tv')requestAnimationFrame(tvStart);if(cur==='tape')tapeStart();if(cur==='slam')slamStart();
+}
+function refresh(){if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='cards')cardRender()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){actx();location.hash=g.dataset.go}if(e.target.closest('[data-home]'))location.hash='home'});
+addEventListener('hashchange',route);
+
+/* ---------- BUS ---------- */
+const STOPS=[['Kottar','கோட்டார்',50],['Chettikulam','செட்டிகுளம்',75],['Parvathipuram','பார்வதிபுரம்',100],['Suchindram','சுசீந்திரம்',150],['Kanyakumari','கன்னியாகுமரி',250]];
+const NAMES=[['Paati with her flower basket','பூக்கூடையுடன் பாட்டி','p0'],['Uncle reading the morning paper','பேப்பர் படிக்கும் மாமா','p1'],['Two school kids with tin boxes','டிஃபன் பாக்ஸுடன் இரண்டு பசங்க','p2'],['Akka with jasmine in her hair','மல்லிகைப் பூ வைத்த அக்கா','p3']];
+const COINS=[25,50,100,200,500];
+const rs=p=>p%100?'₹'+(p/100).toFixed(2):'₹'+p/100;
+const bus={i:0,score:0,given:[],p:null,timer:0,left:1};
+function busNew(){
+  const s=STOPS[Math.floor(Math.random()*STOPS.length)],n=1+Math.floor(Math.random()*3),fare=s[2]*n;
+  const notes=[100,200,500,1000].filter(x=>x>fare);const paid=notes[Math.floor(Math.random()*Math.min(2,notes.length))];
+  bus.p={s,n,fare,paid,who:NAMES[Math.floor(Math.random()*NAMES.length)]};bus.given=[];bus.left=1;
+  clearInterval(bus.timer);bus.timer=setInterval(()=>{bus.left-=.01;$('#busTime').style.width=Math.max(0,bus.left*100)+'%';if(bus.left<=0){clearInterval(bus.timer);busResult(false,L('Next stop came! The passenger got down without a ticket. Checker fine!','அடுத்த ஸ்டாப் வந்துவிட்டது! டிக்கெட் இல்லாமல் இறங்கிவிட்டார்!'))}},200);
+  busRender();$('#busPax').src='img/'+bus.p.who[2]+'.jpg';sfx('bell');
+}
+function busStart(){bus.i=0;bus.score=0;sfx('horn');$('#fares').innerHTML=STOPS.map(s=>`<span>${esc(L(s[0],s[1]))}</span><span>${rs(s[2])}</span>`).join('');busNew()}
+function busRender(){
+  const p=bus.p;if(!p)return;const sum=bus.given.reduce((a,b)=>a+b,0);
+  $('#busCount').textContent=L(`Passenger ${bus.i+1} of 6`,`பயணி ${bus.i+1} / 6`);$('#busScore').textContent=L(`Correct: ${bus.score}`,`சரி: ${bus.score}`);
+  $('#busSay').textContent=L(`${p.who[0]}: "${p.n} to ${p.s[0]}, conductor sir!" (gives ${rs(p.paid)})`,`${p.who[1]}: "${p.s[1]} ${p.n} டிக்கெட், கண்டக்டர் சார்!" (${rs(p.paid)} கொடுக்கிறார்)`);
+  $('#busNeed').textContent=L(`Fare ${rs(p.s[2])} × ${p.n}. Paid ${rs(p.paid)}.`,`கட்டணம் ${rs(p.s[2])} × ${p.n}. கொடுத்தது ${rs(p.paid)}.`);
+  $('#busTray').innerHTML=bus.given.map((c,i)=>`<button class="coin ${c>=500?'note':''} ${i===bus.given.length-1&&bus.fresh?'drop':''}" data-rm="${i}">${rs(c)}</button>`).join('');bus.fresh=0;
+  $('#busTotal').textContent=L(`Change in hand: ${rs(sum)}`,`கையில் மீதி: ${rs(sum)}`);
+  $('#busCoins').innerHTML=COINS.map(c=>`<button class="coin ${c>=500?'note':''}" data-c="${c}">${rs(c)}</button>`).join('');
+}
+$('#busCoins').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;bus.given.push(+b.dataset.c);bus.fresh=1;sfx('coin');busRender()};
+$('#busTray').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;bus.given.splice(+b.dataset.rm,1);busRender()};
+$('#busClear').onclick=()=>{bus.given=[];busRender()};
+$('#busGive').onclick=()=>{const p=bus.p,sum=bus.given.reduce((a,b)=>a+b,0),need=p.paid-p.fare;clearInterval(bus.timer);
+  busResult(sum===need,sum===need?L(`Correct! ${p.n} ticket${p.n>1?'s':''} punched.`,`சரி! ${p.n} டிக்கெட் குத்தியாச்சு.`):L(`Oops, change should be ${rs(need)}. The passenger is grumbling.`,`அய்யோ, மீதி ${rs(need)} ஆக இருக்க வேண்டும்.`))};
+function busResult(ok,msg){
+  if(ok){bus.score++;sfx('coin')}else sfx('bad');
+  $('#busMsg').innerHTML=(ok?'<span class="ticket">🎫 TNSTC · '+esc(L(bus.p.s[0],bus.p.s[1]))+' · '+rs(bus.p.s[2])+'</span> ':'')+esc(msg);
+  bus.i++;$('#busGive').disabled=true;
+  setTimeout(()=>{$('#busGive').disabled=false;$('#busMsg').textContent='';
+    if(bus.i>=6){if(bus.score>=4)award('bus');else toast(L(`${bus.score} of 6 right. Try again to get the sticker!`,`6-ல் ${bus.score} சரி. மீண்டும் முயற்சி செய்!`));busStart()}else busNew()},1700);
+}
+const bus_=bus;
+
+/* ---------- KADAI ---------- */
+const ITEMS=[['Orange mittai','ஆரஞ்சு மிட்டாய்',10,'j0'],['Kadalai (roasted peanuts)','வறுத்த கடலை',25,'j1'],['Kamarkat','கமர்கட்',25,'j2'],['Elanthapazham','இலந்தைப் பழம்',10,'j3'],['Bubble gum + tattoo','பபுள்கம் + டாட்டூ',50,'j4'],['Goli soda','கோலி சோடா',100,'j5'],['Vazhaipazham (banana)','வாழைப்பழம்',50,'j6']];
+const TATS=['a flying horse','a cricket bat','a rocket','a cobra','a star','Hero Number 1','a heart with an arrow'];
+let bag=[];
+function kadaiStart(){bag=[];$('#tattoo').textContent='';kadaiRender()}
+function kadaiRender(){
+  const spent=bag.reduce((a,i)=>a+ITEMS[i][2],0),left=200-spent;
+  $('#jars').innerHTML=ITEMS.map((it,i)=>`<button class="jar" data-buy="${i}" ${it[2]>left?'disabled':''}><img src="img/${it[3]}.jpg" alt=""><span>${esc(L(it[0],it[1]))}</span><span class="pr">${rs(it[2])}</span></button>`).join('');
+  $('#bag').innerHTML=bag.length?bag.map((i,k)=>`<button data-back="${k}">${esc(L(ITEMS[i][0],ITEMS[i][1]))}</button>`).join(''):'<span class="hand">…</span>';
+  $('#purse').textContent=L(`Left in pocket: ${rs(left)}`,`சட்டைப் பையில்: ${rs(left)}`);
+  $('#annachi').textContent=left===200?L('Annachi: "Enna venum, thambi? Quick, school bell will ring!"','அண்ணாச்சி: "என்ன வேணும் தம்பி? சீக்கிரம், பெல் அடிக்கப் போகுது!"'):left===0?L('Annachi: "Exactly two rupees. Good boy, pay and run!"','அண்ணாச்சி: "சரியா ரெண்டு ரூபாய். காசு கொடுத்துட்டு ஓடு!"'):L(`Annachi: "${rs(left)} more. What else?"`,`அண்ணாச்சி: "இன்னும் ${rs(left)}. வேற என்ன?"`);
+  $('#payBtn').disabled=left!==0;
+}
+$('#jars').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;bag.push(+b.dataset.buy);sfx('coin');kadaiRender()};
+$('#bag').onclick=e=>{const b=e.target.closest('[data-back]');if(!b)return;bag.splice(+b.dataset.back,1);kadaiRender()};
+$('#payBtn').onclick=()=>{const gum=bag.filter(i=>i===4).length;$('#tattoo').textContent=gum?L(`Inside the gum wrapper: a tattoo of ${TATS[Math.floor(Math.random()*TATS.length)]}! Lick, press on your hand, wait 10 seconds.`,`கம் கவருக்குள் ஒரு டாட்டூ! நக்கி கையில் ஒட்டு, 10 வினாடி காத்திரு.`):'';award('kadai');bag=[];kadaiRender()};
+
+/* ---------- CRICKET ---------- */
+const cv=$('#pitch'),cx=cv.getContext('2d');
+const cr={runs:0,wk:0,balls:0,ball:null,raf:0,msg:'',over:false,sw:null};
+const lane=new Image();lane.onload=()=>draw();lane.src='img/lane.jpg';
+const batImg=new Image();batImg.onload=()=>draw();batImg.src='img/bat.png';
+let crack=null,fallen=0;
+const REST=-.42,BACK=.95,HITA=0,END=-1.75,LIFT=80,UP=150,DOWN=320; // bat angle from straight down (radians) and swing times (ms)
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)}
+const ro=new ResizeObserver(()=>{size();draw()});ro.observe(cv);
+function P(px,py){const W=cv.clientWidth,H=cv.clientHeight,iw=1536,ih=1024,k=Math.max(W/iw,H/ih);return[(W-iw*k)/2+px*k,(H-ih*k)/2+py*k,k]}
+function batGeo(){const[px,py,k]=P(800,465);return{px,py,len:310*k}} // pivot = the batter's hands, in front of the bricks
+function batAngle(now){const s=cr.sw;if(!s)return REST;const t=now-s;if(t<LIFT)return REST+(BACK-REST)*(t/LIFT);if(t<LIFT+UP)return BACK+(END-BACK)*((t-LIFT)/UP);if(t<LIFT+UP+DOWN)return END+(REST-END)*((t-LIFT-UP)/DOWN);cr.sw=null;return REST}
+function contact(){const g=batGeo(),d=g.len*.72;return[g.px+Math.sin(HITA)*d,g.py+Math.cos(HITA)*d]}
+const CT=LIFT+UP*(BACK-HITA)/(BACK-END); // ms from swing start until the bat face reaches the ball line
+function crickStart(){crack=null;fallen=0;cancelAnimationFrame(cr.raf);Object.assign(cr,{runs:0,wk:0,balls:0,ball:null,sw:null,msg:L('Tap Bowl, then tap the pitch (or press space) to swing. 2 overs, 3 wickets.','போடு என்பதைத் தொடு, பிறகு பிட்சைத் தொட்டு மட்டையை வீசு. 2 ஓவர், 3 விக்கெட்.'),over:false});size();crHud();draw()}
+function stopCricket(){cancelAnimationFrame(cr.raf);cr.ball=null}
+function crHud(){$('#score').textContent=`${cr.runs}/${cr.wk}`;$('#balls').textContent=L(`Balls: ${cr.balls}/12`,`பந்து: ${cr.balls}/12`)}
+function bowl(){if(cr.ball||cr.over)return;actx();cr.msg='';fallen=0;
+  cr.ball={t0:performance.now(),D:950+Math.random()*550,drift:(Math.random()-.5)*.18,straight:Math.random()<.7,hit:null,swung:false};
+  cancelAnimationFrame(cr.raf);cr.raf=requestAnimationFrame(loop)}
+function swing(){const now=performance.now();if(cr.sw)return;cr.sw=now;sfx('swish');
+  const b=cr.ball;if(!b){cancelAnimationFrame(cr.raf);cr.raf=requestAnimationFrame(loop);return}
+  if(b.hit||b.swung)return;b.swung=true;
+  const dm=(now+CT)-(b.t0+b.D); // <0 early, >0 late, in ms
+  const ad=Math.abs(dm);let r=null,note='';
+  if(ad<55)r=Math.random()<.2?'window':6;else if(ad<110)r=4;else if(ad<180){r=dm<0?1:2;note=dm<0?L('A bit early. ','கொஞ்சம் முன்னாடி. '):L('A bit late. ','கொஞ்சம் லேட். ')}
+  else note=dm<0?L('Too early! ','ரொம்ப முன்னாடி! '):L('Too late! ','ரொம்ப லேட்! ');
+  b.note=note;
+  if(r!==null)setTimeout(()=>{if(cr.ball!==b)return;const[hx,hy]=contact();sfx('bat');Object.assign(b,{hit:r,h0:performance.now(),hx,hy,side:Math.random()<.5?-1:1})},Math.max(0,CT))}
+function loop(){const b=cr.ball,now=performance.now();
+  if(b){if(b.hit){if(now-b.h0>900)return finish()}else if((now-b.t0)/b.D>1.25)return finish()}
+  draw();if(b||cr.sw)cr.raf=requestAnimationFrame(loop)}
+function finish(){const b=cr.ball;cr.ball=null;cr.balls++;const pre=b.note||'';
+  if(b.hit==='window'){sfx('glass');crack=Math.random();cr.msg=L("CRASH! Maami's window! Everybody run!","டமால்! மாமி ஜன்னல்! எல்லாரும் ஓடு!");cr.over=true}
+  else if(b.hit){cr.runs+=b.hit;cr.msg=pre+(b.hit===6?L('SIX! Over the coconut tree!','சிக்ஸ்! தென்னை மரத்துக்கு மேல!'):b.hit===4?L('FOUR! Into the drain.','ஃபோர்! சாக்கடைக்குள்.'):L(`${b.hit} run${b.hit>1?'s':''}.`,`${b.hit} ரன்.`))}
+  else if(b.straight){cr.wk++;fallen=1;sfx('bad');cr.msg=pre+L('Bowled! The bricks fell.','போல்ட்! செங்கல் விழுந்தது.')}
+  else cr.msg=pre+L('Missed, it went wide. Dot ball.','பந்து விலகியது. டாட் பால்.');
+  if(cr.wk>=3||cr.balls>=12)cr.over=true;
+  if(cr.over){if(cr.runs>=20)award('cricket');cr.msg+=' '+L(`Game over: ${cr.runs} runs. Tap to play again.`,`ஆட்டம் முடிந்தது: ${cr.runs} ரன்.`)}
+  crHud();draw()}
+function ballAt(b,now){ // position of an unhit ball along its path
+  const[sx,sy,k]=P(738,352),[cx0,cy0]=contact(),p=(now-b.t0)/b.D;
+  const ex=cx0+b.drift*cv.clientWidth,ey=cy0;
+  let x=sx+(ex-sx)*Math.min(p,1),y=sy+(ey-sy)*Math.min(p,1);
+  if(p>1){const q=(p-1)/.25,[tx,ty]=b.straight?P(765,800):P(b.drift<0?560:980,880);x=ex+(tx-ex)*q;y=ey+(ty-ey)*q}
+  const r=(5+Math.min(p,1.25)*15)*k*1.5;
+  const lift=p<.6?Math.sin(p/.6*Math.PI)*45*k:Math.sin(Math.min(1,(p-.6)/.65)*Math.PI)*55*k;
+  return{x,y,gy:y,r,lift,p}}
+function draw(){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const now=performance.now();
+  cx.clearRect(0,0,W,H);
+  if(lane.complete&&lane.naturalWidth){const[x0,y0,k]=P(0,0);cx.filter='sepia(.2) saturate(.9)';cx.drawImage(lane,x0,y0,1536*k,1024*k);cx.filter='none'}else{cx.fillStyle='#c9a874';cx.fillRect(0,0,W,H)}
+  const k=P(0,0)[2];
+  if(crack){const[wx,wy]=P(180,175);cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();for(let i=0;i<9;i++){const a=i*0.7+crack;cx.moveTo(wx,wy);cx.lineTo(wx+Math.cos(a)*60*k,wy+Math.sin(a)*60*k)}cx.stroke()}
+  const b=cr.ball;let ball=null;
+  if(b){if(b.hit){const q=Math.min(1,(now-b.h0)/900);const tgt=b.hit==='window'?P(180,175):b.hit===6?P(b.side>0?1450:120,-120):P(b.side>0?1560:-20,b.hit===4?950:780);
+      const x=b.hx+(tgt[0]-b.hx)*q,y=b.hy+(tgt[1]-b.hy)*q;ball={x,gy:y+40*k*(1-q),y:y-Math.sin(q*Math.PI)*H*(b.hit===6?.35:.12),r:(20*k*1.5)*(1-q*.7)}}
+    else{const a=ballAt(b,now);ball={x:a.x,gy:a.y,y:a.y-a.lift,r:a.r}}}
+  if(ball){cx.fillStyle='#0004';cx.beginPath();cx.ellipse(ball.x,ball.gy+ball.r*.6,ball.r*.9,ball.r*.3,0,0,7);cx.fill()}
+  const drawBall=()=>{if(!ball)return;const g=cx.createRadialGradient(ball.x-ball.r*.3,ball.y-ball.r*.3,ball.r*.1,ball.x,ball.y,ball.r);g.addColorStop(0,'#f6ffb0');g.addColorStop(.7,'#c8e03a');g.addColorStop(1,'#7f9a10');cx.fillStyle=g;cx.beginPath();cx.arc(ball.x,ball.y,ball.r,0,7);cx.fill()};
+  const behind=b&&!b.hit&&(performance.now()-b.t0)/b.D>1;
+  if(!behind)drawBall();
+  // the mattai bat, held by the player; pivot at the handle end
+  const g=batGeo(),ang=batAngle(now);
+  if(batImg.complete&&batImg.naturalWidth){const bw=g.len*batImg.naturalWidth/batImg.naturalHeight;cx.save();cx.translate(g.px,g.py);cx.rotate(Math.PI-ang);cx.shadowColor='#0006';cx.shadowBlur=10;cx.shadowOffsetX=5;cx.drawImage(batImg,-bw/2,-g.len,bw,g.len);cx.restore()}
+  if(behind)drawBall();
+  if(cr.msg){cx.fillStyle='#000a';cx.fillRect(10,H-54,W-20,44);cx.fillStyle='#fff';cx.font='700 17px "Hind Madurai"';cx.textAlign='center';cx.fillText(cr.msg,W/2,H-26,W-30);cx.textAlign='start'}
+}
+$('#bowlBtn').onclick=()=>{if(cr.over)crickStart();bowl()};
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(cr.over){crickStart();return}if(!cr.ball){bowl();return}swing()});
+addEventListener('keydown',e=>{if(cur==='cricket'&&e.code==='Space'){e.preventDefault();if(cr.over)crickStart();else if(!cr.ball)bowl();else swing()}});
+
+/* ---------- CARDS (made-up wrestlers) ---------- */
+const WR=[['Kottar Cyclone','w0',188,118,61,88],['Rowdy Rasam','w1',193,146,52,91],['Thunder Rani','w2',178,92,70,84],['Kanyakumari King','w3',198,165,66,95],['Green Coconut','w4',172,88,58,79],['Thunder Thatha','w5',176,104,88,70],['Ghat Giant','w6',214,170,29,97],['Big Bonda','w7',181,192,41,86],['Disco Durai','w8',184,98,47,74],['Silk Saree Storm','w9',170,74,77,83]];
+const SK=[['Height (cm)','உயரம்'],['Weight (kg)','எடை'],['Wins','வெற்றி'],['Power','சக்தி']];
+let me=[],cpu=[],lock=false,last=null;
+function cardStart(){const d=[...WR.keys()].sort(()=>Math.random()-.5);me=d.slice(0,5);cpu=d.slice(5);lock=false;last=null;$('#cardMsg').textContent='';cardRender()}
+const fig0=c=>`<svg viewBox="0 0 120 120"><circle cx="60" cy="28" r="16" fill="${c}"/><path d="M30 60 Q60 40 90 60 L84 108 L36 108Z" fill="${c}"/><path d="M30 60 Q12 50 16 30 M90 60 Q108 50 104 30" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="40" y="80" width="40" height="8" fill="#f2b632"/></svg>`;
+function cardHTML(i,mine,res){const w=WR[i];return `<h3>${esc(w[0])}</h3><img src="img/${w[1]}.jpg" alt="">`+SK.map((s,k)=>`<button class="stat ${res&&res.k===k?(res.win===mine?'win':'lose'):''}" ${mine&&!lock?`data-k="${k}"`:'disabled'}><span>${esc(L(s[0],s[1]))}</span><b>${w[2+k]}</b></button>`).join('')}
+function cardRender(){
+  $('#deckInfo').textContent=L(`Your cards: ${me.length} · Friend's cards: ${cpu.length}`,`உன் கார்டு: ${me.length} · நண்பன்: ${cpu.length}`);
+  if(!me.length||!cpu.length){$('#myCard').innerHTML='';$('#cpuCard').innerHTML='';return}
+  $('#myCard').innerHTML=cardHTML(me[0],true,last);$('#cpuCard').innerHTML=cardHTML(cpu[0],false,last);$('#cpuCard').classList.toggle('hide',!lock);$('#cpuCard').classList.toggle('flip',lock);
+  $('#nextCard').disabled=!lock;
+}
+$('#myCard').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||lock)return;const k=+b.dataset.k,a=WR[me[0]][2+k],c=WR[cpu[0]][2+k];lock=true;
+  const win=a>c?true:a<c?false:null;last={k,win};
+  $('#cardMsg').textContent=win===null?L('Tie! Both keep their cards.','சமம்!'):win?L(`${a} beats ${c}. You win the card!`,`${a} > ${c}. கார்டு உனக்கு!`):L(`${c} beats ${a}. Your friend takes it.`,`${c} > ${a}. நண்பன் எடுத்துக்கொண்டான்.`);
+  sfx(win?'coin':win===null?'bell':'bad');cardRender()};
+$('#nextCard').onclick=()=>{const a=me.shift(),c=cpu.shift();if(last.win===true)me.push(a,c);else if(last.win===false)cpu.push(c,a);else{me.push(a);cpu.push(c)}
+  lock=false;last=null;$('#cardMsg').textContent='';
+  if(!cpu.length){award('cards');cardStart();return}
+  if(!me.length){toast(L('Your friend won all the cards. Rematch!','நண்பன் எல்லா கார்டையும் வென்றான். மீண்டும்!'));cardStart();return}
+  cardRender()};
+
+{const d=new Date();$('#stamp').textContent="'96 "+String(d.getMonth()+1).padStart(2,' ')+' '+String(d.getDate()).padStart(2,' ')}
+/* ---------- shared helpers for the new moments ---------- */
+const inClaude=/claude|anthropic/i.test(location.hostname)||location.protocol==='blob:';
+function stageXY(el,e){const r=el.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+function fitCanvas(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
+
+/* ---------- KOLAM ---------- */
+const KOLAMS=[[[0,0],[1,1],[2,0],[3,1],[4,0],[3,1],[4,2],[3,3],[4,4],[3,3],[2,4],[1,3],[0,4],[1,3],[0,2],[1,1],[2,2],[3,1],[2,2],[3,3],[2,2],[1,3],[2,2],[1,1]],
+ [[2,0],[3,1],[4,2],[3,3],[2,4],[1,3],[0,2],[1,1],[2,0],[2,1],[3,2],[2,3],[1,2],[2,1],[2,2]],
+ [[0,2],[1,1],[2,0],[3,1],[4,2],[3,3],[2,4],[1,3],[0,2],[1,2],[2,2],[3,2],[4,2],[3,2],[2,2],[2,1],[2,0],[2,1],[2,2],[2,3],[2,4]]];
+const ko={pat:null,i:0};
+function kolamStart(){ko.pat=KOLAMS[Math.floor(Math.random()*KOLAMS.length)];ko.i=1;$('#kolamMsg').textContent=L('Paati is watching. Tap the glowing dot to draw the next line with rice flour.','பாட்டி பார்த்துக்கொண்டிருக்கிறாள். ஒளிரும் புள்ளியைத் தொடு.');kolamDraw()}
+function kDot(p,W,H){const s=Math.min(W,H)*.13,cx=W*.5,cy=H*.62;return[cx+(p[0]-2)*s*1.25,cy+(p[1]-2)*s*.72]}
+function kolamDraw(){const c=$('#kolamCv');const[g,W,H]=fitCanvas(c);g.clearRect(0,0,W,H);
+  for(let x=0;x<5;x++)for(let y=0;y<5;y++){const[a,b]=kDot([x,y],W,H);g.fillStyle='#fffbe8';g.beginPath();g.arc(a,b,3.5,0,7);g.fill()}
+  g.strokeStyle='#fffdf2';g.lineWidth=Math.max(3,W/180);g.lineCap='round';g.shadowColor='#fff8';g.shadowBlur=6;g.beginPath();
+  for(let k=0;k<ko.i;k++){const[a,b]=kDot(ko.pat[k],W,H);k?g.lineTo(a,b):g.moveTo(a,b)}g.stroke();g.shadowBlur=0;
+  if(ko.i<ko.pat.length){const[a,b]=kDot(ko.pat[ko.i],W,H),t=performance.now()/300;g.strokeStyle='#ffd35a';g.lineWidth=3;g.beginPath();g.arc(a,b,12+Math.sin(t)*4,0,7);g.stroke()}}
+$('#kolamCv').addEventListener('pointerdown',e=>{if(ko.i>=ko.pat.length)return;const c=$('#kolamCv'),r=c.getBoundingClientRect(),[a,b]=kDot(ko.pat[ko.i],r.width,r.height);
+  if(Math.hypot(e.clientX-r.left-a,e.clientY-r.top-b)<Math.max(28,r.width/22)){ko.i++;sfx('coin');kolamDraw();
+    if(ko.i>=ko.pat.length){$('#kolamMsg').textContent=L('Beautiful! The milkman rings his bell in approval.','அழகு! பால்காரர் மணி அடித்துப் பாராட்டுகிறார்.');sfx('bell');award('kolam')}}});
+$('#kolamNew').onclick=kolamStart;
+(function kolamTick(){if(cur==='kolam'&&ko.pat&&ko.i<ko.pat.length)kolamDraw();requestAnimationFrame(kolamTick)})();
+
+/* ---------- CLASSROOM ---------- */
+const BENCH=[['Ravi','ரவி'],['Selvi','செல்வி'],['Murugan','முருகன்'],['Fathima','பாத்திமா'],['Joseph','ஜோசப்'],['Kavitha (last bench)','கவிதா (கடைசி பெஞ்ச்)']];
+const cl={p:0,lives:3,state:'write',t:0,hold:false,timer:0,raf:0};
+function classStart(){Object.assign(cl,{p:0,lives:3,state:'write',hold:false});clearTimeout(cl.timer);cancelAnimationFrame(cl.raf);classPlan();classLoop()}
+function classPlan(){clearTimeout(cl.timer);cl.state='write';cl.timer=setTimeout(()=>{cl.state='warn';sfx('bad');cl.timer=setTimeout(()=>{cl.state='look';cl.timer=setTimeout(classPlan,1300+Math.random()*900)},550+Math.random()*250)},1400+Math.random()*2600)}
+function classLoop(){if(cur!=='class')return;
+  if(cl.hold&&cl.state!=='look'&&cl.p<1)cl.p=Math.min(1,cl.p+.0045);
+  if(cl.hold&&cl.state==='look'){cl.hold=false;cl.lives--;sfx('glass');toast(L('Caught! "Stand outside the class!"','மாட்டிக்கிட்ட! "வெளியே போய் நில்!"'));cl.p=Math.max(0,cl.p-.2);if(cl.lives<=0){toast(L('Three times caught. Headmaster called! Try again.','மூன்று முறை மாட்டிக்கிட்ட. மீண்டும் முயற்சி!'));classStart();return}}
+  const t=$('#tchr');t.className='tchr '+(cl.state==='warn'?'warn':cl.state==='look'?'look':'');
+  t.textContent=cl.state==='write'?L('Teacher is writing on the board…','டீச்சர் போர்டில் எழுதுகிறார்…'):cl.state==='warn'?L('Ahem! She is turning…','கும்ம்! திரும்புகிறார்…'):L('TEACHER IS LOOKING!','டீச்சர் பார்க்கிறார்!');
+  $('#chitBar').style.width=cl.p*100+'%';const who=Math.min(BENCH.length-1,Math.floor(cl.p*BENCH.length));
+  $('#chitWho').textContent=L('Chit is with: ','சீட்டு இருப்பது: ')+L(BENCH[who][0],BENCH[who][1]);$('#chitLives').textContent='❤'.repeat(cl.lives);
+  if(cl.p>=1){cl.hold=false;clearTimeout(cl.timer);$('#chitWho').textContent=L('Kavitha read it and giggled. Mission done!','கவிதா படித்துச் சிரித்தாள். வெற்றி!');award('class');return}
+  cl.raf=requestAnimationFrame(classLoop)}
+const cb=$('#chitBtn');cb.addEventListener('pointerdown',e=>{e.preventDefault();cl.hold=true});['pointerup','pointerleave','pointercancel'].forEach(k=>cb.addEventListener(k,()=>cl.hold=false));
+addEventListener('keydown',e=>{if(cur==='class'&&e.code==='Space'){e.preventDefault();cl.hold=true}});addEventListener('keyup',e=>{if(cur==='class'&&e.code==='Space')cl.hold=false});
+
+/* ---------- POWER CUT ---------- */
+const FIND=[['Candle','மெழுகுவர்த்தி',32,58.5],['Lantern','லாந்தர் விளக்கு',39,73],['Palm-leaf fan','பனை ஓலை விசிறி',23,44],['Shadow dog on the wall','சுவரில் நிழல் நாய்',47,44],['Old TV','பழைய டிவி',73,48],['Calendar','காலண்டர்',66,24],['Steel almirah','இரும்பு பீரோ',87,45]];
+let found=new Set();
+function powerStart(){found=new Set();const s=$('#powerStage');s.classList.add('dark');s.classList.remove('lit');s.querySelectorAll('.spot').forEach(x=>x.remove());
+  FIND.forEach((f,i)=>{const b=document.createElement('button');b.className='spot';b.style.left=f[2]+'%';b.style.top=f[3]+'%';b.dataset.f=i;b.setAttribute('aria-label',f[0]);s.appendChild(b)});powerRender()}
+function powerRender(){$('#powerList').innerHTML=FIND.map((f,i)=>`<span class="ticket" style="opacity:${found.has(i)?1:.45}">${found.has(i)?'✓ ':''}${esc(L(f[0],f[1]))}</span>`).join('');
+  $('#powerMsg').textContent=found.size<FIND.length?L(`Current is gone! Move the torch and tap what you find. ${found.size} of ${FIND.length}.`,`கரண்ட் போச்சு! டார்ச்சை நகர்த்தி கண்டுபிடி. ${found.size} / ${FIND.length}.`):L('Current vandhachu! The fan starts again. Everyone cheers.','கரண்ட் வந்தாச்சு! ஃபேன் ஓடுது.')}
+$('#powerStage').addEventListener('pointermove',e=>{const[x,y]=stageXY($('#powerStage'),e);$('#torch').style.setProperty('--x',x*100+'%');$('#torch').style.setProperty('--y',y*100+'%')});
+$('#powerStage').addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b)return;const i=+b.dataset.f;if(found.has(i))return;found.add(i);b.classList.add('got');sfx('coin');powerRender();
+  if(found.size===FIND.length){const s=$('#powerStage');s.classList.remove('dark');s.classList.add('lit');sfx('win');award('power')}});
+
+/* ---------- TV ---------- */
+const CH=[{en:'Tom & Jerry',ta:'டாம் & ஜெர்ரி',id:'ZcopvkSgBgc',src:'WB Kids'},{en:'Popeye',ta:'பாப்பாய்',id:'L5dlcM0vUIs',src:'Popeye And Friends Official'},{en:'Movie stars',ta:'சினிமா நட்சத்திரங்கள்',stars:1}];
+const STARS=[{n:'Rajinikanth',f:'Rajinikanth_in_2019.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/d/d2/Rajinikanth_in_2019.jpg',c:'Dani Charles, Silverscreen Media · CC BY-SA 3.0'},
+ {n:'Kamal Haasan',f:'Kamal_Haasan_at_62nd_Filmfare_Awards_south.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/a/a6/Kamal_Haasan_at_62nd_Filmfare_Awards_south.jpg',c:'Bollywood Hungama · CC BY 3.0'},
+ {n:'Vijayakanth',f:'Vijayakanth_at_a_function_cropped.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Vijayakanth_at_a_function_cropped.jpg/500px-Vijayakanth_at_a_function_cropped.jpg',c:'Public domain'},
+ {n:'Rajini, Raja & Kamal',f:'Rajinikanth,_Kamal_Haasan_and_Ilaiyaraaja_At_The_Nadigar_Sangam_Protest.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Rajinikanth%2C_Kamal_Haasan_and_Ilaiyaraaja_At_The_Nadigar_Sangam_Protest.jpg/960px-Rajinikanth%2C_Kamal_Haasan_and_Ilaiyaraaja_At_The_Nadigar_Sangam_Protest.jpg',c:'Dani Charles, Silverscreen Media · CC BY-SA 3.0'}];
+const tv={target:0,q:0,raf:0,locked:false};
+function tvStart(){tv.target=60+Math.floor(Math.random()*240);tv.locked=false;$('#ant').value=0;$('#channels').hidden=true;$('#stars').hidden=true;tvUpd();cancelAnimationFrame(tv.raf);tvLoop()}
+function tvUpd(){const d=Math.abs(+$('#ant').value-tv.target);tv.q=Math.max(0,1-d/90);
+  $('#tvMsg').textContent=tv.locked?L('Clear picture! Amma shouts from the kitchen: "Keep it there!" Pick a programme.','படம் தெளிவு! அம்மா: "அப்படியே வை!" நிகழ்ச்சியைத் தேர்ந்தெடு.'):tv.q>.8?L('Almost… a little more…','கிட்டத்தட்ட… இன்னும் கொஞ்சம்…'):tv.q>.4?L('Shapes are coming through the snow!','பனிக்குள் உருவங்கள் தெரிகின்றன!'):L('Only snow. Anna on the terrace: "Now? Now?"','வெறும் பனி. மாடியில் அண்ணன்: "இப்போ? இப்போ?"');
+  if(!tv.locked&&tv.q>.95){tv.locked=true;sfx('win');award('tv');$('#channels').hidden=false;$('#channels').innerHTML=CH.map((c,i)=>`<button data-ch="${i}">${esc(L(c.en,c.ta))}</button>`).join('')+`<div id="tvPlayer" style="width:100%"></div>`;tvUpd()}}
+$('#ant').addEventListener('input',()=>{if(tv.locked&&tv.q<.6){tv.locked=false;$('#channels').hidden=true}tvUpd()});
+$('#channels').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const c=CH[+b.dataset.ch];
+  if(c.stars){$('#stars').hidden=false;$('#starRow').innerHTML=STARS.map(s=>`<figure><img src="${s.u}" alt="${esc(s.n)}" loading="lazy" onerror="this.alt='Photo shows on the live site'"><figcaption>${esc(s.n)}<small><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(s.f)}">${esc(s.c)}</a></small></figcaption></figure>`).join('');$('#stars').scrollIntoView({behavior:'smooth'});return}
+  ytPlay($('#tvPlayer'),c.id,L(c.en,c.ta),c.src)});
+function tvLoop(){if(cur!=='tv')return;const c=$('#tvCv');if(!c.width||c.width!==Math.round(c.getBoundingClientRect().width*(devicePixelRatio||1)))fitCanvas(c);const g=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight;
+  const img=g.createImageData(Math.max(1,Math.floor(W/3)),Math.max(1,Math.floor(H/3))),d=img.data,q=tv.q;
+  for(let i=0;i<d.length;i+=4){const n=Math.random()*255*(1-q*.9);const y=Math.floor(i/4/img.width)/img.height;const v=q>.5?(n*.5+(y<.33?60:y<.66?120:180)*q):n;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  const o=document.createElement('canvas');o.width=img.width;o.height=img.height;o.getContext('2d').putImageData(img,0,0);g.imageSmoothingEnabled=false;g.drawImage(o,0,0,W,H);
+  if(q>.5){g.globalAlpha=(q-.5)*2;g.fillStyle='#f2b632';g.font=`700 ${Math.round(H/7)}px "Hind Madurai"`;g.textAlign='center';g.fillText(tv.locked?L('Sunday Cartoon Time','ஞாயிறு கார்ட்டூன் நேரம்'):'…',W/2,H/2);g.globalAlpha=1}
+  tv.raf=requestAnimationFrame(tvLoop)}
+function ytPlay(box,id,title,src){
+  if(inClaude){box.innerHTML=`<a class="yt" href="https://www.youtube.com/watch?v=${id}">▶ ${esc(title)} <small>(${esc(src)}, ${esc(L('opens YouTube. On the live site it plays right here.','YouTube-ல் திறக்கும்.'))})</small></a>`;return}
+  box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><p class="hand">${esc(L('Official upload from','அதிகாரப்பூர்வ பதிவேற்றம்:'))} ${esc(src)}</p>`}
+
+/* ---------- CASSETTE + RADIO ---------- */
+const SONGS=[{t:'Ilaya Nila',m:'Payanangal Mudivathillai (1982)',by:'Ilaiyaraaja',id:'OMkC_-ULEp0',src:'Ilaiyaraaja Official'},
+ {t:'Sundari Kannal Oru Sethi',m:'Thalapathi (1991)',by:'Ilaiyaraaja',id:'7wD4H3rghYU',src:'Ayngaran Music'},
+ {t:'Rakkamma Kaiya Thattu',m:'Thalapathi (1991)',by:'Ilaiyaraaja',id:'9ecVVVx0dX4',src:'Ayngaran Music'},
+ {t:'Kaattukuyilu',m:'Thalapathi (1991)',by:'Ilaiyaraaja',id:'Unx6AgtKrzY',src:'Ayngaran Music'},
+ {t:'Kanmani Anbodu',m:'Guna (1991)',by:'Ilaiyaraaja',id:'34sd_UQEigo',src:'Pyramid Music'},
+ {t:'Sangeetha Swarangal',m:'Azhagan (1991)',by:'Maragathamani (M. M. Keeravani)',id:'emHmEhaXKLs',src:'SPE Music India'}];
+const tp={w:0,last:null};
+function tapeStart(){tp.w=0;tp.last=null;$('#radio').hidden=true;$('#player').innerHTML='';tapeUpd()}
+function tapeUpd(){$('#tapeBar').style.width=Math.min(100,tp.w)+'%';
+  $('#tapeMsg').textContent=tp.w>=100?L('Tape is back in! Pop it in the two-in-one.','டேப் சரியாகிவிட்டது!'):L('Spin the pencil in circles on the cassette (or tap the button) to wind the tape back.','பென்சிலை சுற்றி டேப்பை உள்ளே சுற்று.');
+  if(tp.w>=100&&$('#radio').hidden){$('#radio').hidden=false;sfx('win');award('tape');$('#songs').innerHTML=SONGS.map((s,i)=>`<button data-s="${i}"><span><b>${esc(s.t)}</b><br><small>${esc(s.m)} · ${esc(s.by)}</small></span><small>${esc(s.src)}</small></button>`).join('')}}
+function wind(n){if(tp.w>=100)return;tp.w+=n;if(Math.random()<.3)tone(200+tp.w*3,.05,'square',.03);tapeUpd()}
+$('#windBtn').onclick=()=>wind(9);
+$('#reel').addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType==='mouse')return;const r=e.currentTarget.getBoundingClientRect(),a=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);if(tp.last!==null){let d=a-tp.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;wind(Math.abs(d)*4)}tp.last=a});
+$('#reel').addEventListener('pointerup',()=>tp.last=null);
+$('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=SONGS[+b.dataset.s];if(music){clearInterval(music);music=null;renderStatic()}ytPlay($('#player'),s.id,s.t,s.src)});
+
+/* ---------- SLAM BOOK (this device only) ---------- */
+const SF=[['name','Name','பெயர்'],['nick','Nickname at school','பள்ளியில் செல்லப் பெயர்'],['hero','Favourite hero','பிடித்த நடிகர்'],['song','Favourite song','பிடித்த பாடல்'],['snack','Favourite snack from the petti kadai','பிடித்த தின்பண்டம்'],['mem','Best memory of the 90s','90களின் சிறந்த நினைவு'],['msg','A message for me','எனக்கு ஒரு செய்தி']];
+function slamLoad(){try{return JSON.parse(localStorage.getItem('r96slam')||'[]')}catch(e){return[]}}
+function slamSave(a){try{localStorage.setItem('r96slam',JSON.stringify(a));return true}catch(e){return false}}
+function slamStart(){$('#slamFields').innerHTML=SF.map(f=>`<label for="sf_${f[0]}">${esc(L(f[1],f[2]))}</label>${f[0]==='mem'||f[0]==='msg'?`<textarea id="sf_${f[0]}" rows="2" maxlength="400"></textarea>`:`<input id="sf_${f[0]}" maxlength="80" autocomplete="off">`}`).join('');slamRender()}
+function slamRender(){const a=slamLoad();$('#slamPages').innerHTML=a.length?a.map((p,i)=>`<div class="slampage"><button data-del="${i}">${esc(L('Tear out','கிழி'))}</button>${SF.filter(f=>p[f[0]]).map(f=>`<b>${esc(L(f[1],f[2]))}:</b> ${esc(p[f[0]])}`).join('<br>')}<br><small>${esc(p.d||'')}</small></div>`).join(''):`<p class="hand">${esc(L('No pages yet. Be the first friend to write!','இன்னும் பக்கம் இல்லை. முதலில் எழுது!'))}</p>`}
+$('#slamForm').addEventListener('submit',e=>{e.preventDefault();const p={};SF.forEach(f=>{const v=$('#sf_'+f[0]).value.trim();if(v)p[f[0]]=v});if(!p.name){toast(L('Write your name first!','முதலில் பெயர் எழுது!'));return}
+  const d=new Date();p.d=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();const a=slamLoad();a.unshift(p);if(!slamSave(a)){toast(L('This browser will not let me save.','சேமிக்க முடியவில்லை.'));return}
+  e.target.reset();slamRender();award('slam')});
+$('#slamPages').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const a=slamLoad();a.splice(+b.dataset.del,1);slamSave(a);slamRender()});
+
+renderStatic();route();
+}
+</script>
+</body>
+</html>
