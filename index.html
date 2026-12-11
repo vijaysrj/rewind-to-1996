@@ -57,7 +57,20 @@ header button{border-color:#fff8e6;background:transparent;color:#fff8e6}
 .coin{width:64px;height:64px;border-radius:50%;border:3px solid #8a6a1c;background:radial-gradient(circle at 35% 30%,#fff3b0,#d8b04a 60%,#a5822c);color:#3a2a08;font-weight:800;font-size:15px;padding:0}
 .coin.note{width:86px;border-radius:8px;background:linear-gradient(#d9e8c9,#a8c49a);border-color:#516b44;box-shadow:none;padding:0}
 .chip{background:#fffdf6;border:1px solid #0002;border-radius:20px;padding:4px 12px;font-weight:600}
-.saybtn{margin-left:auto;background:#fff7e0;border-color:#e9a31f}.saybtn.on{background:#e9a31f;color:#000;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.7}}
+.saycap[hidden]{display:none!important}
+.saywrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-4px 0 14px}
+.saybtn{display:inline-flex;align-items:center;gap:12px;text-align:left;padding:8px 16px 8px 10px;border-radius:999px;background:#1f6b48!important;color:#fff!important;border:2px solid #1f6b48!important;box-shadow:0 3px 10px #1f6b4855!important;transition:background .2s,transform .1s}
+.saybtn:active{transform:scale(.97)}
+.saybtn .sicon{width:38px;height:38px;border-radius:50%;background:#fff;color:#1f6b48;display:grid;place-items:center;font-size:19px;flex:none}
+.saybtn .stxt{display:flex;flex-direction:column;line-height:1.2}.saybtn .stxt small{font-weight:500;opacity:.9;font-size:13px}
+.saybtn[data-st=load]{background:#a8670f!important;border-color:#a8670f!important}
+.saybtn[data-st=play]{background:#c63a2c!important;border-color:#c63a2c!important;box-shadow:0 0 0 4px #c63a2c33,0 3px 10px #c63a2c55!important}
+.saybtn[data-st=err]{background:#5b4a3a!important;border-color:#5b4a3a!important}
+.spin{width:18px;height:18px;border:3px solid #a8670f44;border-top-color:#a8670f;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.eq{display:flex;gap:3px;align-items:flex-end;height:18px}.eq b{width:4px;background:#c63a2c;border-radius:2px;animation:eq .7s ease-in-out infinite}.eq b:nth-child(2){animation-delay:-.2s}.eq b:nth-child(3){animation-delay:-.45s}.eq b:nth-child(4){animation-delay:-.1s}@keyframes eq{0%,100%{height:5px}50%{height:18px}}
+.saycap{flex:1 1 260px;background:#fffdf6;color:#2a2118;border:1px solid #0002;border-left:5px solid #c63a2c;border-radius:6px;padding:8px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 2px 6px #0002}
+.saycap .ta{font-weight:700;font-size:17px}.saycap .en{font-size:14px;opacity:.75;font-style:italic}.saycap .bar{height:4px;background:#0001;border-radius:2px;margin-top:4px;overflow:hidden}.saycap .bar i{display:block;height:100%;width:0;background:#c63a2c;transition:width .25s linear}
+@media(prefers-reduced-motion:reduce){.spin,.eq b{animation:none}}
 .tray{min-height:76px;border:2px dashed var(--soft);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);transition:width .2s linear}
 .ticket{display:inline-block;background:#f7e9a8;color:#2a2118;border:2px dashed #8a6a1c;padding:6px 14px;font-family:Kalam,cursive;transform:rotate(-3deg)}
@@ -743,14 +756,36 @@ $('#songs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if
 
 
 /* ---------- NAGERCOIL VOICES (spoken by /api/say, cached) ---------- */
-const VOICE={kolam:['paati','Paati','பாட்டி'],bus:['conductor','Conductor','கண்டக்டர்'],class:['teacher','Teacher','டீச்சர்'],kadai:['annachi','Annachi','அண்ணாச்சி'],lunch:['amma','Amma','அம்மா'],cricket:['cricket','Street friend','தெரு நண்பன்'],cards:['cards','Card rival','கார்டு நண்பன்'],power:['power','Amma','அம்மா'],tv:['tv','Little brother','தம்பி'],tape:['tape','Cousin','மச்சான்'],slam:['slam','Best friend','நண்பி']};
-let voiceAud=null;
-function voiceStop(){if(voiceAud){voiceAud.pause();voiceAud=null}document.querySelectorAll('.saybtn').forEach(b=>b.classList.remove('on'))}
-function voiceBtns(){document.querySelectorAll('.saybtn').forEach(b=>{const v=VOICE[b.dataset.say];b.textContent='🔊 '+L(`Hear ${v[1]} in Nagercoil Tamil`,`${v[2]} நாகர்கோவில் தமிழில் பேசுவதைக் கேள்`)})}
-if(!inClaude){Object.keys(VOICE).forEach(id=>{const g=document.querySelector('#'+id+' .gtop');if(!g)return;const b=document.createElement('button');b.className='saybtn';b.dataset.say=id;g.appendChild(b)});voiceBtns();
-  document.addEventListener('click',e=>{const b=e.target.closest('.saybtn');if(!b)return;const was=b.classList.contains('on');voiceStop();if(was)return;
+const VOICE={
+kolam:['paati','Paati','பாட்டி','விடியக்காலை ஆச்சு மக்களே! வாசல் தெளிச்சாச்சு. இப்ப அழகா கோலம் போடு, பாட்டி பாக்கேன்.','"It\'s dawn, dear! The doorstep is washed. Now draw a lovely kolam, Paati is watching."'],
+bus:['conductor','Conductor','கண்டக்டர்','வடசேரி, கோட்டாறு, சுசீந்திரம்! ஏறுங்க ஏறுங்க! உள்ள போங்க மக்கா, படியில நிக்காதீங்க!','"Vadasery, Kottar, Suchindram! Get in, move inside, makka!"'],
+class:['teacher','Teacher','டீச்சர்','ஏய், கடைசி பெஞ்சு! என்ன அங்க சீட்டு? எழுந்து நில்லு! வகுப்புக்கு வெளியே போ!','"Hey, last bench! What chit is that? Stand up!"'],
+kadai:['annachi','Annachi','அண்ணாச்சி','என்ன வேணும் மக்கா? ரெண்டு ரூவாய்க்கு எல்லாம் கிடைக்கும். சீக்கிரம், பெல்லடிக்கப் போகுது!','"What do you want, makka? Two rupees gets you everything!"'],
+lunch:['amma','Amma','அம்மா','ஏ பிள்ள, வெயில்ல போவாதே! வா வா, மீன் குழம்பு ரெடியாச்சு. கை கழுவிட்டு வா மக்கா!','"Don\'t go in the sun! Meen kozhambu is ready. Wash your hands and come!"'],
+cricket:['cricket','Street friend','தெரு நண்பன்','வா மக்கா, விளையாடலாம்! தென்னை மட்டை ரெடி. நீ முதல்ல பேட்டிங், ஒன் பிட்ச் கேட்ச் அவுட்டு, சரியா?','"Come makka, let\'s play! The coconut bat is ready. You bat first, one-pitch catch is out, okay?"'],
+cards:['cards','Card rival','கார்டு நண்பன்','கார்டு எடு மக்கா! யார் கார்டுல வெயிட் அதிகமோ, அவனுக்கு ரெண்டு கார்டும்!','"Pick a card, makka! Whoever\'s card weighs more takes both!"'],
+power:['power','Amma','அம்மா','அய்யோ, கரண்ட் போச்சு! லாந்தர் எடு மக்கா. தீப்பெட்டி எங்க வச்சே?','"Aiyo, power cut! Get the lantern, makka."'],
+tv:['tv','Little brother','தம்பி','அண்ணா, மாடிக்குப் போய் ஆன்டெனாவைத் திருப்பு! ஒண்ணுமே தெரியல, எல்லாம் புள்ளி புள்ளியா இருக்கு!','"Anna, go up and turn the antenna! Nothing shows, it\'s all dots!"'],
+tape:['tape','Cousin','மச்சான்','கேசட் சுருண்டு போச்சு மக்கா. பென்சில் குடு, சுத்தி சரி பண்ணுவோம். ராஜா பாட்டு கேக்கணும்!','"The tape got tangled, makka. Give me a pencil!"'],
+slam:['slam','Best friend','நண்பி','லீவு விட்டாச்சு! என் ஸ்லாம் புக்கில எழுது மக்கா. மறந்துடாதே, லெட்டர் போடு!','"Holidays! Write in my slam book, makka!"']};
+let voiceAud=null,voiceId=null;
+const VCAP={idle:['Tap to hear','கேட்க தட்டு'],load:['Getting the voice…','குரல் வருகிறது…'],play:['Playing · tap to stop','ஒலிக்கிறது · நிறுத்த தட்டு'],err:['Could not play. Tap to retry','ஒலிக்கவில்லை. மீண்டும் தட்டு']};
+function voiceSet(id,st){const b=document.querySelector(`.saybtn[data-say="${id}"]`);if(!b)return;const v=VOICE[id];b.dataset.st=st;b.setAttribute('aria-pressed',st==='play'||st==='load');
+  b.innerHTML=`<span class="sicon" aria-hidden="true">${st==='load'?'<i class="spin"></i>':st==='play'?'<i class="eq"><b></b><b></b><b></b><b></b></i>':st==='err'?'⚠':'🔊'}</span><span class="stxt"><b>${esc(L(v[1]+' speaks Nagercoil Tamil',v[2]+' நாகர்கோவில் தமிழில்'))}</b><small>${esc(L(...VCAP[st]))}</small></span>`;
+  const c=b.nextElementSibling;if(c&&c.classList.contains('saycap')){c.hidden=st!=='play';c.innerHTML=`<span class="ta">${esc(v[3])}</span><span class="en">${esc(v[4])}</span><span class="bar"><i></i></span>`}}
+function voiceStop(){if(voiceAud){voiceAud.pause();voiceAud.src='';voiceAud=null}if(voiceId){const id=voiceId;voiceId=null;voiceSet(id,'idle')}}
+function voiceBtns(){Object.keys(VOICE).forEach(id=>{const b=document.querySelector(`.saybtn[data-say="${id}"]`);if(b)voiceSet(id,b.dataset.st||'idle')})}
+if(!inClaude){Object.keys(VOICE).forEach(id=>{const g=document.querySelector('#'+id+' .gtop');if(!g)return;const w=document.createElement('div');w.className='saywrap';
+    w.innerHTML=`<button class="saybtn" data-say="${id}" data-st="idle"></button><div class="saycap" hidden aria-live="polite"></div>`;g.after(w)});voiceBtns();
+  document.addEventListener('click',e=>{const b=e.target.closest('.saybtn');if(!b)return;const id=b.dataset.say,st=b.dataset.st;
+    if(st==='play'||st==='load'){voiceStop();return}voiceStop();
     if(music){clearInterval(music);music=null;$('#musicBtn').setAttribute('aria-pressed',false);renderStatic()}
-    voiceAud=new Audio('/api/say?id='+VOICE[b.dataset.say][0]);b.classList.add('on');voiceAud.onended=voiceStop;voiceAud.onerror=()=>{voiceStop();toast(L('The voice could not load. Try again in a moment.','குரல் வரவில்லை. சற்று நேரம் கழித்து முயற்சி செய்.'))};voiceAud.play().catch(()=>voiceStop())})}
+    const a=new Audio('/api/say?v=2&id='+VOICE[id][0]);voiceAud=a;voiceId=id;voiceSet(id,'load');
+    a.addEventListener('playing',()=>{if(voiceAud===a)voiceSet(id,'play')});
+    a.addEventListener('timeupdate',()=>{if(voiceAud!==a||!a.duration)return;const i=document.querySelector(`.saybtn[data-say="${id}"]+.saycap .bar i`);if(i)i.style.width=(a.currentTime/a.duration*100)+'%'});
+    a.addEventListener('ended',()=>{if(voiceAud===a){voiceAud=null;voiceId=null;voiceSet(id,'idle')}});
+    a.addEventListener('error',()=>{if(voiceAud===a){voiceAud=null;voiceId=null;voiceSet(id,'err')}});
+    a.play().catch(()=>{if(voiceAud===a){voiceAud=null;voiceId=null;voiceSet(id,'err')}})})}
 /* ---------- SLAM BOOK (this device only) ---------- */
 const SF=[['name','Name','பெயர்'],['nick','Nickname at school','பள்ளியில் செல்லப் பெயர்'],['hero','Favourite hero','பிடித்த நடிகர்'],['song','Favourite song','பிடித்த பாடல்'],['snack','Favourite snack from the petti kadai','பிடித்த தின்பண்டம்'],['mem','Best memory of the 90s','90களின் சிறந்த நினைவு'],['msg','A message for me','எனக்கு ஒரு செய்தி']];
 function slamLoad(){try{return JSON.parse(localStorage.getItem('r96slam')||'[]')}catch(e){return[]}}
