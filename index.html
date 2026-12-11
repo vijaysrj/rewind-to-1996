@@ -159,7 +159,15 @@ button{border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);box-shadow
 .stage.lit .torch{display:none}
 .stage .spot{position:absolute;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;min-height:0;box-shadow:none;padding:0}
 .stage .spot.got{border:3px solid #ffd35a;box-shadow:0 0 18px #ffd35a}
-.tvscr{left:40.9%!important;top:30.5%!important;width:18.4%!important;height:20.3%!important;border-radius:10px}
+.tvscr,.tvvid{position:absolute;left:40.9%!important;top:30.5%!important;width:18.4%!important;height:20.3%!important;border-radius:10px;overflow:hidden;transition:all .9s ease}
+#tvStage>img{transform-origin:50.1% 40.65%;transition:transform .9s ease}
+#tvStage.zoom>img{transform:scale(3.4)}
+#tvStage.zoom .tvscr,#tvStage.zoom .tvvid{left:18.8%!important;top:6.15%!important;width:62.6%!important;height:69%!important;border-radius:4% / 6%}
+#tvStage.zoom .tvscr{opacity:0}
+.tvvid{background:#000;box-shadow:inset 0 0 40px #000}
+.tvvid iframe{width:100%;height:100%;border:0;display:block;filter:contrast(1.08) saturate(.85) sepia(.12)}
+.tvvid::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px),radial-gradient(ellipse at center,#0000 60%,#0007)}
+.tvvid .yt{display:grid;place-items:center;height:100%;color:#f2b632;font-weight:700;text-align:center;padding:8px}
 .chan{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .starrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
 .starrow figure{margin:0;background:#fff;padding:8px 8px 4px;box-shadow:0 3px 8px #0003;transform:rotate(-1.5deg);color:#2a2118}
@@ -312,16 +320,12 @@ button{border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);box-shadow
 <!-- TV -->
 <section id="tv" class="view band">
   <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="tvT">Sunday evening TV: fix the antenna</h2></div>
-  <div class="stage" id="tvStage"><img src="img/tv.jpg" alt="Kids sitting in front of a CRT television in a wooden cabinet showing static"><canvas id="tvCv" class="tvscr"></canvas><span class="stamp">'96 19:00</span></div>
+  <div class="stage" id="tvStage"><img src="img/tv.jpg" alt="Kids sitting in front of a CRT television in a wooden cabinet showing static"><canvas id="tvCv" class="tvscr"></canvas><div id="tvVid" class="tvvid" hidden></div><span class="stamp">'96 19:00</span></div>
   <div class="panel" style="margin-top:14px">
     <label class="hand" for="ant" data-t="antL">Turn the antenna on the terrace</label>
     <input type="range" id="ant" min="0" max="360" value="0" style="width:100%;min-height:44px">
     <p class="hand" id="tvMsg"></p>
     <div id="channels" class="chan" hidden></div>
-  </div>
-  <div id="stars" class="panel" style="margin-top:14px" hidden>
-    <h3 data-t="starsH">Sunday movie stars</h3>
-    <div class="starrow" id="starRow"></div>
   </div>
 </section>
 
@@ -368,7 +372,7 @@ try{store=Object.assign(store,JSON.parse(localStorage.getItem('r96')||'{}'))}cat
 const save=()=>{try{localStorage.setItem('r96',JSON.stringify(store))}catch(e){}};
 
 const T={
-en:{kolamT:'Dawn kolam: join the dots',kolamNew:'New kolam',classT:'Pass the chit to the last bench',classTip:'Hold the button to pass the chit along the bench. Let go the moment Teacher starts to turn around!',hold:'Hold to pass the chit',powerT:'Power cut! Find things with the torch',tvT:'Sunday evening TV: fix the antenna',antL:'Turn the antenna on the terrace',starsH:'Sunday movie stars',tapeT:'Fix the cassette, then play the radio',wind:'Turn the pencil',radioH:"Raja's radio: official uploads",slamT:'Summer holidays and the slam book',slamH:'Fill my slam book',slamPriv:'Saved only on this phone or computer. Nobody else can see it.',slamSave:'Stick it in the book',slamPages:'Pages so far',title:'Rewind to 1996',sub:'One day as a kid in Nagercoil',tape:'Play tape',stop:'Stop tape',ttHead:"Today's timetable",ttSub:'Tap a time to go back. Finish it and you earn a sticker.',stkHead:'My sticker collection',heroLine:'Nagercoil, 1996. The school bell rings in ten minutes.',foot:'Scenes are AI-generated recreations; characters and brands are made up. Songs and cartoons play from official YouTube channels. Star photos from Wikimedia Commons with credits. Best with sound on.',back:'Home',busT:'Town bus: you are the conductor',clear:'Take back',give:'Punch ticket and give change',fareH:'Fare chart from Vadasery',busTip:'Fare × tickets, then give back the extra. Be quick before the next stop!',kadaiT:'Petti kadai: spend exactly ₹2',bag:'In my paper bag',bagTip:'Tap an item in the bag to put it back.',pay:'Pay Annachi',crickT:'Coconut-bat street cricket',bowl:'Bowl!',crickTip:"Tap the pitch or press space to swing just as the ball reaches your bat. Break Maami's window and the game is over.",cardT:'Wrestling card battle',next:'Next card',cardTip:"Pick your card's best stat. Higher number wins both cards.",play:'Play',soon:'Coming soon',got:'Sticker earned',again:'Play again'},
+en:{kolamT:'Dawn kolam: join the dots',kolamNew:'New kolam',classT:'Pass the chit to the last bench',classTip:'Hold the button to pass the chit along the bench. Let go the moment Teacher starts to turn around!',hold:'Hold to pass the chit',powerT:'Power cut! Find things with the torch',tvT:'Sunday evening TV: fix the antenna',antL:'Turn the antenna on the terrace',starsH:'Sunday movie stars',tapeT:'Fix the cassette, then play the radio',wind:'Turn the pencil',radioH:"Raja's radio: official uploads",slamT:'Summer holidays and the slam book',slamH:'Fill my slam book',slamPriv:'Saved only on this phone or computer. Nobody else can see it.',slamSave:'Stick it in the book',slamPages:'Pages so far',title:'Rewind to 1996',sub:'One day as a kid in Nagercoil',tape:'Play tape',stop:'Stop tape',ttHead:"Today's timetable",ttSub:'Tap a time to go back. Finish it and you earn a sticker.',stkHead:'My sticker collection',heroLine:'Nagercoil, 1996. The school bell rings in ten minutes.',foot:'Scenes are AI-generated recreations; characters and brands are made up. Songs and cartoons play from official YouTube channels. Stars appear in official 90s song clips. Best with sound on.',back:'Home',busT:'Town bus: you are the conductor',clear:'Take back',give:'Punch ticket and give change',fareH:'Fare chart from Vadasery',busTip:'Fare × tickets, then give back the extra. Be quick before the next stop!',kadaiT:'Petti kadai: spend exactly ₹2',bag:'In my paper bag',bagTip:'Tap an item in the bag to put it back.',pay:'Pay Annachi',crickT:'Coconut-bat street cricket',bowl:'Bowl!',crickTip:"Tap the pitch or press space to swing just as the ball reaches your bat. Break Maami's window and the game is over.",cardT:'Wrestling card battle',next:'Next card',cardTip:"Pick your card's best stat. Higher number wins both cards.",play:'Play',soon:'Coming soon',got:'Sticker earned',again:'Play again'},
 ta:{kolamT:'விடியல் கோலம்: புள்ளிகளை இணை',kolamNew:'புதிய கோலம்',classT:'கடைசி பெஞ்சுக்குச் சீட்டு அனுப்பு',classTip:'பொத்தானை அழுத்திப் பிடி. டீச்சர் திரும்பும்போது விடு!',hold:'அழுத்திப் பிடித்து அனுப்பு',powerT:'கரண்ட் கட்! டார்ச்சால் தேடு',tvT:'ஞாயிறு மாலை டிவி: ஆன்டெனா சரி செய்',antL:'மாடியில் ஆன்டெனாவைத் திருப்பு',starsH:'ஞாயிறு சினிமா நட்சத்திரங்கள்',tapeT:'கேசட் சரி செய், பிறகு ரேடியோ',wind:'பென்சிலைச் சுற்று',radioH:'ராஜாவின் ரேடியோ: அதிகாரப்பூர்வ பதிவேற்றங்கள்',slamT:'கோடை விடுமுறையும் ஸ்லாம் புக்கும்',slamH:'என் ஸ்லாம் புக்கை நிரப்பு',slamPriv:'இந்த போன் அல்லது கணினியில் மட்டும் சேமிக்கப்படும்.',slamSave:'புக்கில் ஒட்டு',slamPages:'இதுவரை பக்கங்கள்',title:'மீண்டும் 1996',sub:'நாகர்கோவிலில் ஒரு சின்னப் பையனின் நாள்',tape:'கேசட் போடு',stop:'கேசட் நிறுத்து',ttHead:'இன்றைய கால அட்டவணை',ttSub:'ஒரு நேரத்தைத் தொடு, பின்னோக்கிப் போ. முடித்தால் ஸ்டிக்கர் கிடைக்கும்.',stkHead:'என் ஸ்டிக்கர் சேகரிப்பு',heroLine:'நாகர்கோவில், 1996. இன்னும் பத்து நிமிடத்தில் பள்ளி மணி.',foot:'இங்குள்ள கதாபாத்திரங்கள், பெயர்கள், இசை எல்லாம் புதியவை, விளையாட்டுக்காக. சத்தத்துடன் விளையாடுங்கள்.',back:'வீடு',busT:'டவுன் பஸ்: நீதான் கண்டக்டர்',clear:'திரும்ப எடு',give:'டிக்கெட் குத்தி மீதி கொடு',fareH:'வடசேரியிலிருந்து கட்டணம்',busTip:'கட்டணம் × டிக்கெட், மீதியைக் கொடு. அடுத்த ஸ்டாப்புக்கு முன் சீக்கிரம்!',kadaiT:'பெட்டிக் கடை: சரியாக ₹2 செலவழி',bag:'என் காகிதப் பை',bagTip:'பையில் உள்ளதைத் தொட்டால் திரும்ப வைக்கலாம்.',pay:'அண்ணாச்சிக்குக் காசு கொடு',crickT:'தென்னை மட்டை தெருக் கிரிக்கெட்',bowl:'போடு!',crickTip:'பந்து மட்டைக்கு வரும்போது தொடு அல்லது space அழுத்து. மாமி வீட்டு ஜன்னல் உடைந்தால் ஆட்டம் முடிந்தது.',cardT:'மல்யுத்த கார்டு சண்டை',next:'அடுத்த கார்டு',cardTip:'உன் கார்டின் சிறந்த எண்ணைத் தேர்ந்தெடு. பெரிய எண் இரண்டு கார்டையும் வெல்லும்.',play:'விளையாடு',soon:'விரைவில்',got:'ஸ்டிக்கர் கிடைத்தது',again:'மீண்டும் விளையாடு'}};
 const t=k=>(T[store.lang]&&T[store.lang][k])||T.en[k]||k;
 const L=(en,ta)=>store.lang==='ta'?ta:en;
@@ -662,20 +666,24 @@ $('#powerStage').addEventListener('click',e=>{const b=e.target.closest('.spot');
   if(found.size===FIND.length){const s=$('#powerStage');s.classList.remove('dark');s.classList.add('lit');sfx('win');award('power')}});
 
 /* ---------- TV ---------- */
-const CH=[{en:'Tom & Jerry',ta:'டாம் & ஜெர்ரி',id:'ZcopvkSgBgc',src:'WB Kids'},{en:'Popeye',ta:'பாப்பாய்',id:'L5dlcM0vUIs',src:'Popeye And Friends Official'},{en:'Movie stars',ta:'சினிமா நட்சத்திரங்கள்',stars:1}];
-const STARS=[{n:'Rajinikanth',f:'Rajinikanth_in_2019.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/d/d2/Rajinikanth_in_2019.jpg',c:'Dani Charles, Silverscreen Media · CC BY-SA 3.0'},
- {n:'Kamal Haasan',f:'Kamal_Haasan_at_62nd_Filmfare_Awards_south.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/a/a6/Kamal_Haasan_at_62nd_Filmfare_Awards_south.jpg',c:'Bollywood Hungama · CC BY 3.0'},
- {n:'Vijayakanth',f:'Vijayakanth_at_a_function_cropped.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Vijayakanth_at_a_function_cropped.jpg/500px-Vijayakanth_at_a_function_cropped.jpg',c:'Public domain'},
- {n:'Rajini, Raja & Kamal',f:'Rajinikanth,_Kamal_Haasan_and_Ilaiyaraaja_At_The_Nadigar_Sangam_Protest.jpg',u:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Rajinikanth%2C_Kamal_Haasan_and_Ilaiyaraaja_At_The_Nadigar_Sangam_Protest.jpg/960px-Rajinikanth%2C_Kamal_Haasan_and_Ilaiyaraaja_At_The_Nadigar_Sangam_Protest.jpg',c:'Dani Charles, Silverscreen Media · CC BY-SA 3.0'}];
+const CH=[{en:'Tom & Jerry',ta:'டாம் & ஜெர்ரி',id:'ZcopvkSgBgc',src:'WB Kids'},{en:'Popeye',ta:'பாப்பாய்',id:'L5dlcM0vUIs',src:'Popeye And Friends Official'},
+ {en:'Oliyum Oliyum: Rajinikanth',ta:'ஒளியும் ஒலியும்: ரஜினிகாந்த்',id:'9ecVVVx0dX4',src:'Ayngaran Music',note:'Rakkamma Kaiya Thattu, Thalapathi (1991)'},
+ {en:'Oliyum Oliyum: Kamal Haasan',ta:'ஒளியும் ஒலியும்: கமல்ஹாசன்',id:'34sd_UQEigo',src:'Pyramid Music',note:'Kanmani Anbodu, Guna (1991)'},
+ {en:'Oliyum Oliyum: Vijayakanth',ta:'ஒளியும் ஒலியும்: விஜயகாந்த்',id:'VBx3YwJKuR0',src:'Pyramid Music',note:'Aattama Therottama, Captain Prabhakaran (1991)'}];
 const tv={target:0,q:0,raf:0,locked:false};
-function tvStart(){tv.target=60+Math.floor(Math.random()*240);tv.locked=false;$('#ant').value=0;$('#channels').hidden=true;$('#stars').hidden=true;tvUpd();cancelAnimationFrame(tv.raf);tvLoop()}
+function tvStart(){tv.target=60+Math.floor(Math.random()*240);tv.locked=false;$('#ant').value=0;$('#channels').hidden=true;tvOff();tvUpd();cancelAnimationFrame(tv.raf);tvLoop()}
 function tvUpd(){const d=Math.abs(+$('#ant').value-tv.target);tv.q=Math.max(0,1-d/90);
   $('#tvMsg').textContent=tv.locked?L('Clear picture! Amma shouts from the kitchen: "Keep it there!" Pick a programme.','படம் தெளிவு! அம்மா: "அப்படியே வை!" நிகழ்ச்சியைத் தேர்ந்தெடு.'):tv.q>.8?L('Almost… a little more…','கிட்டத்தட்ட… இன்னும் கொஞ்சம்…'):tv.q>.4?L('Shapes are coming through the snow!','பனிக்குள் உருவங்கள் தெரிகின்றன!'):L('Only snow. Anna on the terrace: "Now? Now?"','வெறும் பனி. மாடியில் அண்ணன்: "இப்போ? இப்போ?"');
   if(!tv.locked&&tv.q>.95){tv.locked=true;sfx('win');award('tv');$('#channels').hidden=false;$('#channels').innerHTML=CH.map((c,i)=>`<button data-ch="${i}">${esc(L(c.en,c.ta))}</button>`).join('')+`<div id="tvPlayer" style="width:100%"></div>`;tvUpd()}}
 $('#ant').addEventListener('input',()=>{if(tv.locked&&tv.q<.6){tv.locked=false;$('#channels').hidden=true}tvUpd()});
 $('#channels').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;const c=CH[+b.dataset.ch];
-  if(c.stars){$('#stars').hidden=false;$('#starRow').innerHTML=STARS.map(s=>`<figure><img src="${s.u}" alt="${esc(s.n)}" loading="lazy" onerror="this.alt='Photo shows on the live site'"><figcaption>${esc(s.n)}<small><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(s.f)}">${esc(s.c)}</a></small></figcaption></figure>`).join('');$('#stars').scrollIntoView({behavior:'smooth'});return}
-  ytPlay($('#tvPlayer'),c.id,L(c.en,c.ta),c.src)});
+  const st=$('#tvStage'),v=$('#tvVid');st.classList.add('zoom');v.hidden=false;sfx('bell');
+  if(inClaude){v.innerHTML=`<a class="yt" href="https://www.youtube.com/watch?v=${c.id}">▶ ${esc(L(c.en,c.ta))}</a>`}
+  else v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${c.id}?autoplay=1&rel=0&playsinline=1" title="${esc(L(c.en,c.ta))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  $('#tvPlayer').innerHTML=`<p class="hand">${c.note?esc(c.note)+' · ':''}${esc(L('Official upload from','அதிகாரப்பூர்வ பதிவேற்றம்:'))} ${esc(c.src)} · <button id="tvOffBtn">${esc(L('Switch off TV','டிவியை அணை'))}</button></p>`;
+  st.scrollIntoView({behavior:'smooth',block:'center'})});
+document.addEventListener('click',e=>{if(e.target.id==='tvOffBtn')tvOff()});
+function tvOff(){$('#tvStage').classList.remove('zoom');const v=$('#tvVid');v.innerHTML='';v.hidden=true;const p=$('#tvPlayer');if(p)p.innerHTML=''}
 function tvLoop(){if(cur!=='tv')return;const c=$('#tvCv');if(!c.width||c.width!==Math.round(c.getBoundingClientRect().width*(devicePixelRatio||1)))fitCanvas(c);const g=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight;
   const img=g.createImageData(Math.max(1,Math.floor(W/3)),Math.max(1,Math.floor(H/3))),d=img.data,q=tv.q;
   for(let i=0;i<d.length;i+=4){const n=Math.random()*255*(1-q*.9);const y=Math.floor(i/4/img.width)/img.height;const v=q>.5?(n*.5+(y<.33?60:y<.66?120:180)*q):n;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
