@@ -294,7 +294,7 @@ button{border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);box-shadow
   <div class="gtop"><button data-home>← <span data-t="back">Home</span></button><h2 data-t="kolamT">Dawn kolam: join the dots</h2></div>
   <div class="stage" id="kolamStage"><img src="img/kolam.jpg" alt="A freshly washed doorstep at dawn with a brass pot of rice flour"><canvas id="kolamCv"></canvas><span class="stamp">'96 06:30</span></div>
   <p class="hand" id="kolamMsg"></p>
-  <div class="row"><button id="kolamNew" data-t="kolamNew">New kolam</button></div>
+  <div class="row"><button id="kolamNew" data-t="kolamNew">New kolam</button><button id="kolamFree" class="go"></button><button id="kolamMirror" aria-pressed="true" hidden></button><button id="kolamClear" hidden></button><button id="kolamDone" hidden></button></div>
 </section>
 
 <!-- CLASSROOM -->
@@ -438,7 +438,7 @@ function route(){
   window.scrollTo(0,0);stopCricket();document.querySelectorAll('#player,#tvVid,#tvPlayer').forEach(x=>x.innerHTML='');$('#tvStage').classList.remove('zoom');$('#tvVid').hidden=true;clearInterval(bus.timer);
   if(cur==='bus')busStart();if(cur==='kadai')kadaiStart();if(cur==='lunch')lunchStart();if(cur==='cricket')crickStart();if(cur==='cards')cardStart();if(cur==='kolam')requestAnimationFrame(kolamStart);if(cur==='class')classStart();if(cur==='power')powerStart();if(cur==='tv')requestAnimationFrame(tvStart);if(cur==='tape')tapeStart();if(cur==='slam')slamStart();
 }
-function refresh(){if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='lunch')lunchRender();if(cur==='cards')cardRender()}
+function refresh(){if(cur==='kolam')kolamBtns();if(cur==='slam')slamStart();if(cur==='power')powerRender();if(cur==='bus')busRender();if(cur==='kadai')kadaiRender();if(cur==='lunch')lunchRender();if(cur==='cards')cardRender()}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){actx();location.hash=g.dataset.go}if(e.target.closest('[data-home]'))location.hash='home'});
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&music){clearInterval(music);music=null;$('#musicBtn').setAttribute('aria-pressed',false);renderStatic()}});
@@ -624,19 +624,46 @@ function fitCanvas(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.
 const KOLAMS=[[[0,0],[1,1],[2,0],[3,1],[4,0],[3,1],[4,2],[3,3],[4,4],[3,3],[2,4],[1,3],[0,4],[1,3],[0,2],[1,1],[2,2],[3,1],[2,2],[3,3],[2,2],[1,3],[2,2],[1,1]],
  [[2,0],[3,1],[4,2],[3,3],[2,4],[1,3],[0,2],[1,1],[2,0],[2,1],[3,2],[2,3],[1,2],[2,1],[2,2]],
  [[0,2],[1,1],[2,0],[3,1],[4,2],[3,3],[2,4],[1,3],[0,2],[1,2],[2,2],[3,2],[4,2],[3,2],[2,2],[2,1],[2,0],[2,1],[2,2],[2,3],[2,4]]];
-const ko={pat:null,i:0};
-function kolamStart(){ko.pat=KOLAMS[Math.floor(Math.random()*KOLAMS.length)];ko.i=1;$('#kolamMsg').textContent=L('Paati is watching. Tap the glowing dot to draw the next line with rice flour.','பாட்டி பார்த்துக்கொண்டிருக்கிறாள். ஒளிரும் புள்ளியைத் தொடு.');kolamDraw()}
+const ko={pat:null,i:0,free:false,mirror:true,strokes:[],cur:null};
+function kolamStart(){ko.free=false;kolamBtns();ko.pat=KOLAMS[Math.floor(Math.random()*KOLAMS.length)];ko.i=1;$('#kolamMsg').textContent=L('Paati is watching. Tap the glowing dot to draw the next line with rice flour.','பாட்டி பார்த்துக்கொண்டிருக்கிறாள். ஒளிரும் புள்ளியைத் தொடு.');kolamDraw()}
 function kDot(p,W,H){const s=Math.min(W,H)*.13,cx=W*.5,cy=H*.62;return[cx+(p[0]-2)*s*1.25,cy+(p[1]-2)*s*.72]}
-function kolamDraw(){const c=$('#kolamCv');const[g,W,H]=fitCanvas(c);g.clearRect(0,0,W,H);
+function kolamDraw(){const c=$('#kolamCv');const[g,W,H]=fitCanvas(c);g.clearRect(0,0,W,H);if(ko.free){freeDraw(g,W,H);return}
   for(let x=0;x<5;x++)for(let y=0;y<5;y++){const[a,b]=kDot([x,y],W,H);g.fillStyle='#fffbe8';g.beginPath();g.arc(a,b,3.5,0,7);g.fill()}
   g.strokeStyle='#fffdf2';g.lineWidth=Math.max(3,W/180);g.lineCap='round';g.shadowColor='#fff8';g.shadowBlur=6;g.beginPath();
   for(let k=0;k<ko.i;k++){const[a,b]=kDot(ko.pat[k],W,H);k?g.lineTo(a,b):g.moveTo(a,b)}g.stroke();g.shadowBlur=0;
   if(ko.i<ko.pat.length){const[a,b]=kDot(ko.pat[ko.i],W,H),t=performance.now()/300;g.strokeStyle='#ffd35a';g.lineWidth=3;g.beginPath();g.arc(a,b,12+Math.sin(t)*4,0,7);g.stroke()}}
-$('#kolamCv').addEventListener('pointerdown',e=>{if(ko.i>=ko.pat.length)return;const c=$('#kolamCv'),r=c.getBoundingClientRect(),[a,b]=kDot(ko.pat[ko.i],r.width,r.height);
+$('#kolamCv').addEventListener('pointerdown',e=>{if(ko.free)return;if(ko.i>=ko.pat.length)return;const c=$('#kolamCv'),r=c.getBoundingClientRect(),[a,b]=kDot(ko.pat[ko.i],r.width,r.height);
   if(Math.hypot(e.clientX-r.left-a,e.clientY-r.top-b)<Math.max(28,r.width/22)){ko.i++;sfx('coin');kolamDraw();
     if(ko.i>=ko.pat.length){$('#kolamMsg').textContent=L('Beautiful! The milkman rings his bell in approval.','அழகு! பால்காரர் மணி அடித்துப் பாராட்டுகிறார்.');sfx('bell');award('kolam')}}});
 $('#kolamNew').onclick=kolamStart;
-(function kolamTick(){if(cur==='kolam'&&ko.pat&&ko.i<ko.pat.length)kolamDraw();requestAnimationFrame(kolamTick)})();
+/* free-draw kolam: dot grid, rice-flour strokes, 4-way mirror */
+const FN=7;
+function fDot(x,y,W,H){const s=Math.min(W*.08,H*.085),cx=W*.5,cy=H*.6;return[cx+(x-3)*s*1.15,cy+(y-3)*s*.7]}
+function kolamBtns(){$('#kolamFree').textContent=ko.free?L('Back to join-the-dots','புள்ளி இணைப்புக்குத் திரும்பு'):L('Draw my own kolam','என் சொந்தக் கோலம் போடு');
+  $('#kolamNew').hidden=ko.free;['kolamMirror','kolamClear','kolamDone'].forEach(id=>$('#'+id).hidden=!ko.free);
+  $('#kolamMirror').textContent=L('Mirror: ','கண்ணாடி: ')+(ko.mirror?L('on','ஆன்'):L('off','ஆஃப்'));$('#kolamMirror').setAttribute('aria-pressed',ko.mirror);
+  $('#kolamClear').textContent=L('Sweep it away','அழித்துவிடு');$('#kolamDone').textContent=L('Show Paati','பாட்டியிடம் காட்டு')}
+function flourLine(g,a,b,c,d,w){g.strokeStyle='#fffdf2';g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.shadowColor='#fff9';g.shadowBlur=5;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();g.shadowBlur=0;
+  const n=Math.ceil(Math.hypot(c-a,d-b)/3);g.fillStyle='#fffdf2';for(let i=0;i<n;i++){const t=i/n;g.globalAlpha=.5;g.fillRect(a+(c-a)*t+(Math.random()-.5)*w*1.6,b+(d-b)*t+(Math.random()-.5)*w*1.6,1.2,1.2)}g.globalAlpha=1}
+function mirrors(p,W,H){const[cx,cy]=fDot(3,3,W,H),sx=(fDot(4,3,W,H)[0]-cx),sy=(fDot(3,4,W,H)[1]-cy);const u=(p[0]-cx)/sx,v=(p[1]-cy)/sy;
+  const pts=[[u,v]];if(ko.mirror)pts.push([-u,v],[u,-v],[-u,-v]);return pts.map(q=>[cx+q[0]*sx,cy+q[1]*sy])}
+function segAll(g,W,H,a,b){const w=Math.max(3,W/200),A=mirrors(a,W,H),B=mirrors(b,W,H);for(let i=0;i<A.length;i++)flourLine(g,A[i][0],A[i][1],B[i][0],B[i][1],w)}
+function freeDraw(g,W,H){for(let x=0;x<FN;x++)for(let y=0;y<FN;y++){const[a,b]=fDot(x,y,W,H);g.fillStyle='#fffbe8';g.beginPath();g.arc(a,b,3.2,0,7);g.fill()}
+  for(const s of ko.strokes){const m=ko.mirror;ko.mirror=s.m;for(let i=1;i<s.p.length;i++)segAll(g,W,H,[s.p[i-1][0]*W,s.p[i-1][1]*H],[s.p[i][0]*W,s.p[i][1]*H]);ko.mirror=m}}
+const kcv=$('#kolamCv');
+kcv.addEventListener('pointerdown',e=>{if(!ko.free)return;e.preventDefault();kcv.setPointerCapture(e.pointerId);const r=kcv.getBoundingClientRect();ko.cur={m:ko.mirror,p:[[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]]};ko.strokes.push(ko.cur)});
+kcv.addEventListener('pointermove',e=>{if(!ko.free||!ko.cur)return;const r=kcv.getBoundingClientRect(),W=r.width,H=r.height,p=[(e.clientX-r.left)/W,(e.clientY-r.top)/H],q=ko.cur.p[ko.cur.p.length-1];
+  if(Math.hypot((p[0]-q[0])*W,(p[1]-q[1])*H)<3)return;ko.cur.p.push(p);const g=kcv.getContext('2d');segAll(g,W,H,[q[0]*W,q[1]*H],[p[0]*W,p[1]*H]);if(Math.random()<.08)tone(900+Math.random()*400,.03,'sine',.012)});
+['pointerup','pointercancel'].forEach(k=>kcv.addEventListener(k,()=>ko.cur=null));
+kcv.style.touchAction='none';
+$('#kolamFree').onclick=()=>{if(ko.free){kolamStart();return}ko.free=true;ko.strokes=[];kolamBtns();
+  $('#kolamMsg').textContent=L('Your doorstep, your kolam. Drag your finger to pour rice flour around the dots. With Mirror on, every line is copied four ways.','உன் வாசல், உன் கோலம். விரலால் இழுத்து புள்ளிகளைச் சுற்றி மாவு போடு. கண்ணாடி ஆன் என்றால் நான்கு பக்கமும் வரும்.');kolamDraw()};
+$('#kolamMirror').onclick=()=>{ko.mirror=!ko.mirror;kolamBtns()};
+$('#kolamClear').onclick=()=>{ko.strokes=[];sfx('swish');kolamDraw()};
+$('#kolamDone').onclick=()=>{if(ko.strokes.length<3){toast(L('Paati: "Put a little more flour, kanna!"','பாட்டி: "இன்னும் கொஞ்சம் மாவு போடு கண்ணா!"'));return}
+  $('#kolamMsg').textContent=L('Paati: "Who taught you this? Even the neighbour aunty will be jealous!"','பாட்டி: "யார் கத்துக்கொடுத்தா? பக்கத்து வீட்டு அத்தைக்கே பொறாமை வரும்!"');sfx('bell');award('kolam')};
+
+(function kolamTick(){if(cur==='kolam'&&!ko.free&&ko.pat&&ko.i<ko.pat.length)kolamDraw();requestAnimationFrame(kolamTick)})();
 
 /* ---------- CLASSROOM ---------- */
 const BENCH=[['Ravi','ரவி'],['Selvi','செல்வி'],['Murugan','முருகன்'],['Fathima','பாத்திமா'],['Joseph','ஜோசப்'],['Kavitha (last bench)','கவிதா (கடைசி பெஞ்ச்)']];
